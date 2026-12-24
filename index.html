@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>APEX 32 — Solo Leveling NBA Player System</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5' stroke-dasharray='95 30' transform='rotate(-90 32 32)'/%3E%3Ctext x='32' y='38' font-family='sans-serif' font-weight='900' font-size='20' fill='%2300F5D4' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div id="systemHud" class="hud-container"></div>
+    <div class="header-top-row">
+      <div class="brand">
+        <span class="brand-mark">A32</span>
+        <span>APEX 32</span>
+      </div>
+      <div class="header-actions">
+        <span id="phaseBadge" class="status-pill ok">P2 · W1</span>
+        <span id="tendonBadge" class="status-pill ok">Knee OK</span>
+        <span id="wakeLockDot" class="wake-dot" title="Screen Wake Lock"></span>
+        <button id="btnJarvisHeader" class="btn sm sys jarvis-btn" type="button" title="Hands-Free JARVIS Voice Assistant">🎙️ JARVIS</button>
+        <button id="btnBackup" class="icon-btn" type="button" aria-label="Settings, Profile & Backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="header-xp-row">
+      <span id="headerRankLv" class="header-xp-label tabular">LV.1 · E-RANK</span>
+      <div class="header-xp-track"><div id="headerXpFill" class="header-xp-fill" style="width:0%"></div></div>
+      <span id="headerXpNums" class="header-xp-label tabular">0/200 XP</span>
+    </div>
+  </header>
+
+  <div id="prToast" class="toast" role="status" aria-live="polite">
+    <span id="prToastText">[SYSTEM]</span>
+  </div>
+
+  <main class="app-main">
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today" class="tab-panel active">
+      <div class="card hunter-card" id="hunter-card" data-card-id="hunter-card">
+        <div class="sys-kicker">[ PLAYER STATUS WINDOW ]</div>
+        <div class="hunter-top">
+          <div>
+            <h1 id="hunterNameDisplay" class="hunter-name">Player</h1>
+            <span id="hunterRankBadge" class="hunter-rank-pill" style="color:#9aa0ad;">E-Rank</span>
+            <div id="hunterMetaLine" class="micro" style="margin-top:4px;">6'3" · 85 kg · Athletic Guard / Explosive</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div class="streak-badge">
+              <strong id="streakCount" class="tabular">0</strong>
+              <span>Streak</span>
+            </div>
+            <div class="hunter-lv-box">
+              <strong id="hunterLevelDisplay" class="tabular">1</strong>
+              <span>Level</span>
+            </div>
+          </div>
+        </div>
+        <div class="prog-row" style="margin-top:10px;margin-bottom:0;">
+          <div class="prog-label">
+            <span id="greetingTitle" style="font-size:11px;color:var(--sys-blue);">Daily Quest Active</span>
+            <span id="hunterXpText" class="micro tabular">0 / 200 XP</span>
+          </div>
+          <div class="prog-track"><div id="hunterXpBar" class="prog-fill" style="width:0%;background:linear-gradient(90deg,var(--sys-blue),var(--accent),var(--volt));"></div></div>
+        </div>
+        <div class="rpg-stat-grid">
+          <div class="rpg-stat-tile"><div class="k">STR</div><div id="statSTR" class="v tabular">10</div><div id="xpSTR" class="sub tabular">0xp</div></div>
+          <div class="rpg-stat-tile"><div class="k">AGI</div><div id="statAGI" class="v tabular">10</div><div id="xpAGI" class="sub tabular">0xp</div></div>
+          <div class="rpg-stat-tile"><div class="k">VIT</div><div id="statVIT" class="v tabular">10</div><div id="xpVIT" class="sub tabular">0xp</div></div>
+          <div class="rpg-stat-tile"><div class="k">INT</div><div id="statINT" class="v tabular">10</div><div id="xpINT" class="sub tabular">0xp</div></div>
+          <div class="rpg-stat-tile"><div class="k">PER</div><div id="statPER" class="v tabular">10</div><div id="xpPER" class="sub tabular">0xp</div></div>
+        </div>
+        <div id="questStatusBanner" class="alert-banner hidden"></div>
+      </div>
+
+      <div class="card" id="phase-card" data-card-id="phase-card">
+        <div class="card-header">
+          <h2 class="card-title">Phase &amp; Iso Cycle</h2>
+          <span id="mesoBadge" class="status-pill ok">Meso 1</span>
+        </div>
+        <div class="segmented" style="margin-bottom:10px;">
+          <button id="btnPhase1" class="seg-btn" type="button">Mar Board Mode</button>
+          <button id="btnPhase2" class="seg-btn active" type="button">8-Month Lock-In</button>
+        </div>
+        <div id="weekSelectorWrap">
+          <div class="prog-label">
+            <span id="weekLabel">Week 1 of 32</span>
+            <span class="micro">Mutates Train Tab · Deload W5/10/15/20/25/30</span>
+          </div>
+          <input id="weekSlider" type="range" min="1" max="32" value="1" />
+        </div>
+        <div id="isoMethodCard" class="alert-banner info" style="margin-top:10px;"></div>
+        <div id="deloadAlert" class="alert-banner danger hidden"></div>
+      </div>
+
+      <div class="card" id="habits-card" data-card-id="habits-card">
+        <div class="card-header">
+          <h2 class="card-title">Daily Quests</h2>
+          <div class="ring-wrap" style="width:44px;height:44px;">
+            <svg class="ring-svg" width="44" height="44" viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18" stroke-width="4" />
+              <circle id="habitsProgressRing" class="ring-fill" cx="22" cy="22" r="18" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="113.1" />
+            </svg>
+            <div class="ring-center"><strong id="habitsProgressText" class="tabular" style="font-size:10px;">0%</strong></div>
+          </div>
+        </div>
+        <div id="habitsList" class="check-list"></div>
+      </div>
+
+      <div class="card" id="calendar-card" data-card-id="calendar-card">
+        <div class="card-header">
+          <h2 class="card-title">Monthly Calendar</h2>
+          <span id="calConsistencyBadge" class="status-pill ok">0% consistent</span>
+        </div>
+        <div class="calendar-wrap">
+          <div class="calendar-header">
+            <button id="calPrev" class="cal-nav-btn" type="button">‹ Prev</button>
+            <span id="calMonthYear" class="cal-month-year">December 2026</span>
+            <button id="calNext" class="cal-nav-btn" type="button">Next ›</button>
+          </div>
+          <div class="calendar-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <div class="card" id="achievements-card" data-card-id="achievements-card">
+        <div class="card-header">
+          <h2 class="card-title">🏆 Trophies &amp; Achievements</h2>
+          <span id="achCountBadge" class="status-pill sys tabular">0 / 20</span>
+        </div>
+        <div id="achievementsGrid" class="ach-grid"></div>
+      </div>
+
+      <div class="card" id="chronicle-card" data-card-id="chronicle-card">
+        <div class="card-header">
+          <h2 class="card-title">System Chronicle</h2>
+          <span id="todayDateText" class="micro">--</span>
+        </div>
+        <div id="chronicleSummary" class="chronicle-box"></div>
+        <div class="field">
+          <label for="chronicleNote">Personal Log / Reflection (Saved by Date)</label>
+          <textarea id="chronicleNote" placeholder="e.g. Felt explosive off 1 foot today. Knee zero pain after Spanish Squats."></textarea>
+        </div>
+        <button id="btnSaveChronicle" class="btn sys sm block" style="margin-top:8px;" type="button">Save Diary Entry</button>
+      </div>
+
+      <div class="card" id="schedule-card" data-card-id="schedule-card">
+        <div class="card-header">
+          <h2 class="card-title">Live Daily Schedule</h2>
+          <span id="liveClockText" class="micro tabular">--:--</span>
+        </div>
+        <div id="scheduleList" class="schedule-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRAIN & TIMER -->
+    <section id="tab-train" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Patellar Tendon Gate</h2>
+          <span id="tendonValue" class="status-pill ok tabular">2 / 10</span>
+        </div>
+        <input id="tendonSlider" type="range" min="1" max="10" value="2" />
+        <div class="micro" style="margin-top:5px;">Above 3/10 rotates 5 tendon-safe swaps (Spanish Squat, Wall Sit, Slow-Eccentric Split Squat, TKE, SL Glute Bridge Iso).</div>
+        <div id="tendonAlertBanner" class="alert-banner danger hidden">
+          ⚠️ Patellar tendon pain &gt; 3/10. Max jumps auto-swapped to rotating tendon-safe rehab exercises.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">90-Min Hard Cap (6:30–8:00 AM)</h2>
+          <button id="btnCooldownStart" class="btn sm" type="button">5m Cooldown</button>
+        </div>
+        <div class="timer-layout">
+          <div class="ring-wrap" style="width:74px;height:74px;">
+            <svg class="ring-svg" width="74" height="74" viewBox="0 0 74 74">
+              <circle class="ring-track" cx="37" cy="37" r="31" stroke-width="6" />
+              <circle id="sessionTimerRing" class="ring-fill" cx="37" cy="37" r="31" stroke-width="6" stroke-dasharray="194.8" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center"><span class="micro">CAP</span></div>
+          </div>
+          <div style="flex:1;">
+            <div id="sessionTimerDisplay" class="timer-big tabular">90:00</div>
+            <div id="sessionTimerSub" class="timer-sub">Gym Session Countdown</div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="btnSessionStart" class="btn primary sm" type="button">Start Cap</button>
+              <button id="btnSessionReset" class="btn sm" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="restTimerCard" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Smart Rest Timer</h2>
+          <span id="restTimerLabel" class="status-pill ok">Ready</span>
+        </div>
+        <div class="timer-layout">
+          <div class="ring-wrap" style="width:82px;height:82px;">
+            <svg class="ring-svg" width="82" height="82" viewBox="0 0 82 82">
+              <circle class="ring-track" cx="41" cy="41" r="34" stroke-width="6" />
+              <circle id="restTimerRing" class="ring-fill" cx="41" cy="41" r="34" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center"><strong id="restTimerDisplay" class="tabular" style="font-size:16px;">03:00</strong></div>
+          </div>
+          <div style="flex:1;">
+            <div id="restCueText" class="muted" style="font-size:12px;margin-bottom:8px;">Tap any exercise rest badge to auto-load recovery &amp; cues.</div>
+            <div class="btn-row">
+              <button id="btnRestMinus" class="btn sm" type="button">-15s</button>
+              <button id="btnRestToggle" class="btn volt sm" type="button">Start</button>
+              <button id="btnRestPlus" class="btn sm" type="button">+15s</button>
+              <button id="btnRestReset" class="btn sm" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="dayPicker" class="day-picker"></div>
+        <div id="workoutHeader" style="margin-bottom:10px;"></div>
+        <div id="workoutPlanList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HOOPS (BASKETBALL AI, DRILLS & SHOOTING) -->
+    <section id="tab-hoops" class="tab-panel">
+      <div class="card hoops-ai-card" id="hoops-ai-card">
+        <div class="card-header">
+          <h2 class="card-title">🏀 Ball AI Vision &amp; Mic Swish</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btnHoopsFullscreen" class="btn sm" type="button" title="Toggle Full-Screen Camera">⛶ Full</button>
+            <button id="btnToggleHoopsCam" class="btn sys sm" type="button">Ball AI OFF</button>
+          </div>
+        </div>
+        <div id="hoopsStatusText" class="micro">Tap Ball AI ON for full-screen tracking, 4-move dribble classification &amp; mic net-swish confirmation.</div>
+
+        <div id="hoopsControlsBar" class="court-ai-bar" style="margin-top:8px;">
+          <button id="btnCourtAutoSync" class="btn sm volt" type="button">Auto-Sync Shots: ON</button>
+          <button id="btnHoopsMicToggle" class="btn sm sys" type="button">🎙️ Mic Swish: ON</button>
+          <div class="segmented cols-2 court-hoop-seg" role="group" aria-label="Hoop Side">
+            <button id="btnHoopLeft" class="seg-btn" type="button">Left Hoop</button>
+            <button id="btnHoopRight" class="seg-btn active" type="button">Right Hoop</button>
+          </div>
+          <div class="voice-coach-bar" role="group" aria-label="Voice Coach Personality">
+            <span class="voice-label">Coach Voice</span>
+            <div id="voiceCoachTabs" class="segmented cols-4 voice-seg">
+              <button class="seg-btn active" data-voice="jarvis" type="button">JARVIS</button>
+              <button class="seg-btn" data-voice="savage" type="button">Savage</button>
+              <button class="seg-btn" data-voice="pro" type="button">Pro Trainer</button>
+              <button class="seg-btn" data-voice="muted" type="button">Muted</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label for="hoopsSpotLock">Active Spot Lock (Mini-Court Zone)</label>
+            <select id="hoopsSpotLock">
+              <option value="auto">Auto (Body Scale)</option>
+              <option value="paint">Paint</option>
+              <option value="mid">Mid-Range</option>
+              <option value="ft">Free Throw</option>
+              <option value="c3">Corner 3</option>
+              <option value="w3">Wing 3</option>
+              <option value="t3">Top 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hoopsCameraStage" class="camera-stage hoops-stage hidden">
+          <video id="hoopsCamVideo" playsinline autoplay muted></video>
+          <canvas id="hoopsCamCanvas"></canvas>
+
+          <button id="btnHoopsExitFull" class="hoops-exit-full hidden" type="button" aria-label="Exit Fullscreen">✕ Exit Full</button>
+
+          <div class="hoops-top-hud">
+            <div id="hoopsHudLeft" class="cam-chip">IDLE</div>
+            <div id="hoopsMicPill" class="cam-chip hoops-mic-pill">🎙️ MIC STANDBY</div>
+            <div id="hoopsHudRight" class="cam-chip">0/0</div>
+          </div>
+
+          <!-- 2D Mini-Court Shot Chart Overlay -->
+          <div class="hoops-minicourt-wrap" aria-label="2D Mini-Court Shot Chart">
+            <canvas id="hoopsMiniCourt" width="128" height="104"></canvas>
+          </div>
+
+          <!-- Shot Telemetry Pills -->
+          <div id="hoopsTelemetryPills" class="hoops-telemetry-pills">
+            <span class="ht-pill"><small>Type</small><strong id="htShotType">--</strong></span>
+            <span class="ht-pill"><small>Rel Time</small><strong id="htRelTime">--</strong></span>
+            <span class="ht-pill"><small>Rel Angle</small><strong id="htRelAngle">--</strong></span>
+            <span class="ht-pill"><small>Leg Angle</small><strong id="htLegAngle">--</strong></span>
+            <span class="ht-pill volt"><small>FGM/FGA</small><strong id="htFgRatio">0/0</strong></span>
+          </div>
+
+          <div id="courtAiActions" class="hoops-quick-actions">
+            <button id="btnCourtMake" class="btn sm volt" type="button">Make (+AGI)</button>
+            <button id="btnCourtMiss" class="btn sm danger" type="button">Miss</button>
+          </div>
+        </div>
+
+        <!-- 4-Move Dribble Classifier Live Counts -->
+        <div class="dribble-grid" style="margin-top:10px;">
+          <div class="metric-tile dribble-tile"><strong id="dribPound" class="tabular">0</strong><span>Pound</span></div>
+          <div class="metric-tile dribble-tile"><strong id="dribCross" class="tabular">0</strong><span>Crossover</span></div>
+          <div class="metric-tile dribble-tile"><strong id="dribBetween" class="tabular">0</strong><span>Between Legs</span></div>
+          <div class="metric-tile dribble-tile"><strong id="dribBehind" class="tabular">0</strong><span>Behind Back</span></div>
+        </div>
+
+        <div id="courtOverrideRow" class="court-override-row">
+          <button id="btnCourtUndoShot" class="btn sm" type="button">Undo Last Shot</button>
+          <button id="btnCourtFlipShot" class="btn sm sys" type="button">Flip Make ↔ Miss</button>
+        </div>
+        <div id="hoopsActionsRow" class="btn-row" style="margin-top:8px;">
+          <button id="btnHoopsRecord" class="btn sm" type="button">⏺ Record Clip</button>
+          <button id="btnHoopsReset" class="btn sm" type="button">Reset Session</button>
+        </div>
+        <div id="hoopsRecordedPreview" class="cam-preview-wrap hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="micro" style="color:var(--accent);font-weight:800;">HOOPS CLIP RECORDED (WITH HUD)</span>
+            <a id="hoopsRecordedDownload" class="btn sm sys" download="apex32-hoops.webm" href="#">Download .webm</a>
+          </div>
+          <video id="hoopsRecordedVideo" controls playsinline></video>
+        </div>
+      </div>
+
+      <div id="shootingCard" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Court Shooting Tracker (+AGI XP)</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="shootingTotalText" class="status-pill ok tabular">0/0 · 0%</span>
+            <button id="btnResetShooting" class="btn sm danger" type="button">Reset Session</button>
+          </div>
+        </div>
+        <div id="shootingBoxScore" class="boxscore-strip" aria-label="Live NBA Shooting Box-Score">
+          <div class="bs-tile"><span class="bs-k">FG</span><strong id="bsFG" class="bs-v tabular">0/0</strong><span id="bsFGPct" class="bs-s tabular">0.0%</span></div>
+          <div class="bs-tile"><span class="bs-k">3P</span><strong id="bs3P" class="bs-v tabular">0/0</strong><span id="bs3PPct" class="bs-s tabular">0.0%</span></div>
+          <div class="bs-tile"><span class="bs-k">FT</span><strong id="bsFT" class="bs-v tabular">0/0</strong><span id="bsFTPct" class="bs-s tabular">0.0%</span></div>
+          <div class="bs-tile"><span class="bs-k">eFG%</span><strong id="bsEFG" class="bs-v tabular">0.0%</strong><span class="bs-s">Eff FG</span></div>
+          <div class="bs-tile"><span class="bs-k">TS%</span><strong id="bsTS" class="bs-v tabular">0.0%</strong><span id="bsPTS" class="bs-s tabular">0 PTS</span></div>
+        </div>
+        <div id="shootingZones"></div>
+      </div>
+
+      <div id="hoopsDrillsCard" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Guided Shooting &amp; Handle Drills</h2>
+          <span id="drillActiveBadge" class="status-pill ok tabular">4 Drills</span>
+        </div>
+        <div id="hoopsDrillSelector" class="drill-selector"></div>
+        <div id="hoopsActiveDrill" class="drill-active-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STATS & JUMP LAB -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="card" id="cameraai-card">
+        <div class="card-header">
+          <h2 class="card-title">AI Camera Vision (MediaPipe Pose)</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="camTesterHeight" class="cam-height-select" aria-label="Tester Height">
+              <option value="190.5">My 6'3"</option>
+              <option value="182.9">6'0"</option>
+              <option value="177.8">5'10"</option>
+              <option value="170.2">5'7"</option>
+            </select>
+            <button id="btnToggleCamera" class="btn sys sm" type="button">Camera OFF</button>
+          </div>
+        </div>
+        <div class="segmented cols-3" id="camModeTabs" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-cammode="jump" type="button">Jump Lab</button>
+          <button class="seg-btn" data-cammode="sprint" type="button">Sprint Gate</button>
+          <button class="seg-btn" data-cammode="rpe" type="button">Vel-RPE</button>
+        </div>
+        <div id="camStatusText" class="micro">Toggle Camera ON to load MediaPipe PoseLandmarker (cached offline after first load).</div>
+        <div id="sprintGateControls" class="sprint-gate-bar hidden">
+          <div class="segmented cols-4 sprint-dist-seg" id="sprintDistTabs" role="group" aria-label="Sprint Distance">
+            <button class="seg-btn active" data-dist="10" type="button">10m</button>
+            <button class="seg-btn" data-dist="20" type="button">20m</button>
+            <button class="seg-btn" data-dist="40" type="button">40m</button>
+            <button class="seg-btn" data-dist="100" type="button">100m</button>
+          </div>
+          <div class="sprint-trigger-bar">
+            <div class="segmented cols-2 sprint-trigger-seg" id="sprintTriggerTabs" role="group" aria-label="Start Trigger Mode">
+              <button class="seg-btn active" data-trigger="beep" type="button">3-Beep Gun (AirPods)</button>
+              <button class="seg-btn" data-trigger="walkback" type="button">Solo 100m Walk-Back</button>
+            </div>
+            <div class="segmented cols-4 sprint-delay-seg hidden" id="sprintDelayTabs" role="group" aria-label="Walk-Back Timer Delay">
+              <button class="seg-btn" data-delay="15" type="button">15s</button>
+              <button class="seg-btn active" data-delay="25" type="button">25s</button>
+              <button class="seg-btn" data-delay="35" type="button">35s</button>
+              <button class="seg-btn" data-delay="45" type="button">45s</button>
+            </div>
+          </div>
+          <button id="btnSprintBeepStart" class="btn sm volt block" type="button">Start 3-Beep Gun</button>
+        </div>
+        <div id="cameraStage" class="camera-stage hidden">
+          <video id="aiCamVideo" playsinline autoplay muted></video>
+          <canvas id="aiCamCanvas"></canvas>
+          <div class="cam-hud">
+            <div id="camHudLeft" class="cam-chip">IDLE</div>
+            <div id="camHudRight" class="cam-chip">--</div>
+          </div>
+        </div>
+        <div id="camReadouts" class="metric-grid cols-4 hidden">
+          <div class="metric-tile"><strong id="camMetric1" class="tabular">--</strong><span id="camLabel1">h₁ Flight</span></div>
+          <div class="metric-tile"><strong id="camMetric2" class="tabular">--</strong><span id="camLabel2">h₂ CoM Hip</span></div>
+          <div class="metric-tile"><strong id="camMetric3" class="tabular">--</strong><span id="camLabel3">h₃ Takeoff v₀</span></div>
+          <div class="metric-tile"><strong id="camMetric4" class="tabular">--</strong><span id="camLabel4">Consensus</span></div>
+        </div>
+        <div id="camActionsRow" class="btn-row hidden" style="margin-top:8px;">
+          <button id="btnCamRecord" class="btn sm" type="button">⏺ Record</button>
+          <button id="btnCamSaveResult" class="btn volt sm" type="button">Save Peak (+AGI XP)</button>
+          <button id="btnCamReset" class="btn sm" type="button">Reset</button>
+        </div>
+        <div id="camRecordedPreview" class="cam-preview-wrap hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="micro" style="color:var(--accent);font-weight:800;">CLIP RECORDED (WITH HUD)</span>
+            <a id="camRecordedDownload" class="btn sm sys" download="apex32-session.webm" href="#">Download .webm</a>
+          </div>
+          <video id="camRecordedVideo" controls playsinline></video>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Strength Rank Engine</h2>
+          <span id="strengthCalibLabel" class="micro">Calibrated · 85 kg / 6'3"</span>
+        </div>
+        <div id="strengthRanksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Hang-Time Jump Lab</h2>
+          <span class="micro">h = 1.226 × t²</span>
+        </div>
+        <div class="field-grid cols-3" style="margin-bottom:8px;">
+          <div class="field">
+            <label for="jumpManualType">Type</label>
+            <select id="jumpManualType">
+              <option value="standing">Standing</option>
+              <option value="approach">Approach</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jumpManualValue">Height</label>
+            <input id="jumpManualValue" type="number" step="0.1" placeholder="76" />
+          </div>
+          <div class="field">
+            <label for="jumpManualUnit">Unit</label>
+            <select id="jumpManualUnit">
+              <option value="cm">cm</option>
+              <option value="in">in</option>
+            </select>
+          </div>
+        </div>
+        <button id="btnSaveManualJump" class="btn primary block sm" type="button">Log Manual Vertical (+AGI XP)</button>
+
+        <div style="border-top:1px solid var(--border);margin:12px 0;padding-top:12px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="jumpVideoInput">Slow-Mo Jump Video (Gallery Upload)</label>
+            <input id="jumpVideoInput" type="file" accept="video/*" />
+          </div>
+          <div id="jumpVideoPlayerWrap" class="hidden" style="position:relative;">
+            <video id="jumpVideo" class="video-box" playsinline muted></video>
+            <div id="sprintStartLine" class="sprint-line" style="left:20%; border-color:var(--accent); display:none;"></div>
+            <div id="sprintEndLine" class="sprint-line" style="left:80%; border-color:var(--volt); display:none;"></div>
+            <div class="segmented" style="margin-bottom:8px;">
+              <button id="btnModeHang" class="seg-btn active">Jump Hang-Time</button>
+              <button id="btnModeSprint" class="seg-btn">Sprint Split Timer</button>
+            </div>
+            <div id="sprintTimerControls" class="hidden">
+              <div class="field-grid cols-2">
+                <div class="field">
+                  <label>Start Line X%</label>
+                  <input id="sprintStartX" type="range" min="0" max="100" value="20" />
+                </div>
+                <div class="field">
+                  <label>Finish Line X%</label>
+                  <input id="sprintEndX" type="range" min="0" max="100" value="80" />
+                </div>
+              </div>
+              <div class="micro" style="margin-top:4px;">Drag Start/Finish lines on video, scrub to frame where chest crosses, then Mark.</div>
+              <div class="field-grid" style="margin-top:8px;">
+                <button id="btnMarkStart" class="btn sm">Mark Start: <span id="sprintStartText">--</span></button>
+                <button id="btnMarkFinish" class="btn sm">Mark Finish: <span id="sprintFinishText">--</span></button>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:8px;justify-content:space-between;">
+              <span id="jumpTimeDisplay" class="status-pill tabular">0.000 s</span>
+              <div class="btn-row">
+                <button id="btnFrameBack" class="btn sm" type="button">−1f</button>
+                <button id="btnPlayPause" class="btn sm" type="button">Play</button>
+                <button id="btnFrameFwd" class="btn sm" type="button">+1f</button>
+              </div>
+            </div>
+            <div class="field-grid" style="margin-top:8px;">
+              <button id="btnMarkTakeoff" class="btn sm" type="button">Takeoff: <span id="takeoffTimeText">--</span></button>
+              <button id="btnMarkLanding" class="btn sm" type="button">Landing: <span id="landingTimeText">--</span></button>
+            </div>
+            <div class="metric-grid cols-3">
+              <div class="metric-tile"><strong id="calcFlightTime" class="tabular">0.000s</strong><span>t_air</span></div>
+              <div class="metric-tile"><strong id="calcJumpCm" class="tabular">0.0</strong><span>Consensus cm</span></div>
+              <div class="metric-tile"><strong id="calcJumpIn" class="tabular">0.0</strong><span>Consensus in</span></div>
+            </div>
+            <div class="metric-grid cols-3" style="margin-top:6px;">
+              <div class="metric-tile"><strong id="calcJumpH1" class="tabular">0.0 cm</strong><span>h₁ Flight</span></div>
+              <div class="metric-tile"><strong id="calcJumpH2" class="tabular">--</strong><span>h₂ CoM (cam)</span></div>
+              <div class="metric-tile"><strong id="calcJumpH3" class="tabular">0.0 cm</strong><span id="calcJumpV0">h₃ · v₀ 0.00 m/s</span></div>
+            </div>
+            <button id="btnSaveVideoJump" class="btn volt block sm" style="margin-top:8px;" type="button">Save Video Vertical (+AGI XP)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">8-Month Progress Charts</h2>
+          <span id="chartLatestSummary" class="micro tabular">--</span>
+        </div>
+        <div id="chartMetricTabs" class="segmented cols-5" style="margin-bottom:10px;">
+          <button class="seg-btn active" data-metric="standingVert" type="button">SVJ</button>
+          <button class="seg-btn" data-metric="approachVert" type="button">AVJ</button>
+          <button class="seg-btn" data-metric="dash100" type="button">100m</button>
+          <button class="seg-btn" data-metric="bodyWeight" type="button">BW</button>
+          <button class="seg-btn" data-metric="trapBar1RM" type="button">TB</button>
+        </div>
+        <canvas id="progressCanvas" class="chart-canvas" width="620" height="210"></canvas>
+
+        <div class="field-grid cols-3" style="margin-top:10px;">
+          <div class="field">
+            <label for="logDashSec">100m (s)</label>
+            <input id="logDashSec" type="number" step="0.01" placeholder="12.6" />
+          </div>
+          <div class="field">
+            <label for="logBodyWeight">Weight (kg)</label>
+            <input id="logBodyWeight" type="number" step="0.1" placeholder="85.0" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button id="btnSaveMetrics" class="btn primary block sm" type="button" style="height:37px;">Log Stats</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🧠 Ask AI Coach &amp; Auto-Optimize</h2>
+          <span class="micro">Powered by Bring Your Own Key</span>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <textarea id="aiCoachPrompt" placeholder="e.g. I have knee pain and ₹50 left for dinner. What should I eat to hit 160g protein?" style="height:60px;"></textarea>
+        </div>
+        <div class="btn-row">
+          <button id="btnJarvisAiCard" class="btn sys sm jarvis-btn" type="button">🎙️ JARVIS</button>
+          <button id="btnAiAsk" class="btn primary sm" type="button">Ask AI</button>
+          <button id="btnAiAudit" class="btn volt sm" type="button">⚡ Auto-Audit &amp; Fix My Day</button>
+        </div>
+        <div id="aiCoachResponse" class="micro hidden" style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px; white-space:pre-wrap;"></div>
+        <button id="btnAiApply" class="btn volt block sm hidden" style="margin-top:8px;" type="button">⚡ Apply to App</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">AI Coach Check-In Prompt</h2>
+          <span class="micro">Offline Fallback</span>
+        </div>
+        <button id="btnCopyPrompt" class="btn primary block sm" type="button">📋 Copy Live Progress Prompt for AI Coach</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: DIET & LOOKMAXX -->
+    <section id="tab-diet" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Diet Quality &amp; Macros (+VIT XP)</h2>
+          <button id="btnLoadBudgetPack" class="btn sm volt" type="button">+₹120 Pack</button>
+        </div>
+        <div class="timer-layout" style="margin-bottom:12px;">
+          <div class="ring-wrap" style="width:76px;height:76px;">
+            <svg class="ring-svg" width="76" height="76" viewBox="0 0 76 76">
+              <circle class="ring-track" cx="38" cy="38" r="31" stroke-width="6" />
+              <circle id="dietScoreRing" class="ring-fill" cx="38" cy="38" r="31" stroke-width="6" stroke-dasharray="194.8" stroke-dashoffset="194.8" />
+            </svg>
+            <div class="ring-center">
+              <strong id="dietScoreValue" class="tabular" style="font-size:19px;">0</strong>
+              <span class="micro">SCORE</span>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div id="dietScoreSummary" class="muted" style="font-size:12px;margin-bottom:6px;">Log foods to score protein, calories, fiber &amp; hydration.</div>
+            <div class="btn-row" style="align-items:center;">
+              <button id="btnWaterMinus" class="btn sm" type="button">−0.25L</button>
+              <span id="waterCountText" class="status-pill info tabular">0.00 / 3.5L</span>
+              <button id="btnWaterPlus" class="btn sm" type="button">+0.25L</button>
+              <span id="dietCostText" class="micro tabular" style="margin-left:auto;">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-label"><span>Calories</span><span id="macroCals" class="tabular">0 / 2850 kcal</span></div>
+          <div class="prog-track"><div id="macroCalsBar" class="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-label"><span>Protein</span><span id="macroProtein" class="tabular">0 / 160 g</span></div>
+          <div class="prog-track"><div id="macroProteinBar" class="prog-fill info" style="width:0%"></div></div>
+        </div>
+        <div class="field-grid">
+          <div class="prog-row">
+            <div class="prog-label"><span>Carbs</span><span id="macroCarbs" class="tabular">0 g</span></div>
+            <div class="prog-track"><div id="macroCarbsBar" class="prog-fill amber" style="width:0%"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>Fat</span><span id="macroFat" class="tabular">0 g</span></div>
+            <div class="prog-track"><div id="macroFatBar" class="prog-fill purple" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="micro">Fiber: <strong id="macroFiber" class="tabular">0g</strong> (target 30g+)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Hybrid Food Engine (100+ Local + APIs)</h2>
+          <button id="btnOpenCustomFood" class="btn sm" type="button">+ Custom</button>
+        </div>
+        <div id="foodSearchTabs" class="segmented cols-3" style="margin-bottom:10px;">
+          <button class="seg-btn active" data-ftab="indian" type="button">Local 100+</button>
+          <button class="seg-btn" data-ftab="off" type="button">Live Hybrid</button>
+          <button class="seg-btn" data-ftab="custom" type="button">My Foods</button>
+        </div>
+
+        <div id="indianPackPanel">
+          <input id="indianFilterInput" type="search" placeholder="Search boiled egg, yogabar, dahi, soya, roti, paneer..." />
+          <div id="indianResults" class="food-list"></div>
+        </div>
+
+        <div id="offSearchPanel" class="hidden">
+          <div style="display:flex;gap:6px;">
+            <input id="offSearchInput" type="search" placeholder="Search Open Food Facts + USDA simultaneously..." />
+            <button id="btnOffSearch" class="btn primary sm" type="button" style="white-space:nowrap;">Search</button>
+          </div>
+          <div id="offStatus" class="micro" style="margin-top:6px;">Merges local matches + Open Food Facts + USDA &amp; caches offline.</div>
+          <div id="offResults" class="food-list"></div>
+        </div>
+
+        <div id="customFoodPanel" class="hidden">
+          <div id="customResults" class="food-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Today's Food Log</h2>
+          <button id="btnClearFoodLog" class="btn sm danger" type="button">Clear</button>
+        </div>
+        <div id="todayFoodLog" class="food-list" style="max-height:220px;"></div>
+      </div>
+
+      <div class="card" id="lookmaxx-card">
+        <div class="card-header">
+          <h2 class="card-title">Lookmaxx &amp; Posture</h2>
+          <span class="micro">Daily Reset</span>
+        </div>
+        <div id="lookmaxxList" class="check-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FOCUS & SCREEN -->
+    <section id="tab-focus" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exam Study Planner &amp; Auto-Rescheduler</h2>
+          <button id="btnAutoAdjustStudy" class="btn volt sm" type="button">⚡ Auto-Adjust</button>
+        </div>
+        <div id="studyOverview" class="alert-banner info hidden" style="margin-bottom:12px;">
+          <div style="font-weight:800;">Target: <span id="viewExam">--</span></div>
+          <div class="micro">Exam Date: <span id="viewDate">--</span> (<span id="viewDaysLeft">--</span> days left)</div>
+          <div class="micro">Daily Target: <span id="viewHours">--</span> hrs · Sleep: <span id="viewSleep">--</span></div>
+        </div>
+        <button id="btnStartStudyWizard" class="btn primary block sm" type="button">🧠 Generate Study Quest Plan</button>
+        <button id="btnReconfigStudy" class="btn sm block hidden" type="button" style="margin-top:8px;">Re-Configure Study Plan</button>
+        
+        <div id="studyPlanList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" id="focustimer-card">
+        <div class="card-header">
+          <h2 class="card-title">Focus &amp; Cap Timer</h2>
+          <span id="focusTimerLabel" class="status-pill ok">Study</span>
+        </div>
+        <div id="focusModeTabs" class="segmented cols-4" style="margin-bottom:12px;">
+          <button class="seg-btn active" data-fmode="study" type="button">Study</button>
+          <button class="seg-btn" data-fmode="shorts" type="button">Shorts</button>
+          <button class="seg-btn" data-fmode="gaming" type="button">Game</button>
+          <button class="seg-btn" data-fmode="chat" type="button">Chat</button>
+        </div>
+        <div class="timer-layout">
+          <div class="ring-wrap" style="width:86px;height:86px;">
+            <svg class="ring-svg" width="86" height="86" viewBox="0 0 86 86">
+              <circle class="ring-track" cx="43" cy="43" r="36" stroke-width="6" />
+              <circle id="focusTimerRing" class="ring-fill" cx="43" cy="43" r="36" stroke-width="6" stroke-dasharray="226.2" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center"><strong id="focusTimerDisplay" class="tabular" style="font-size:15px;">00:00</strong></div>
+          </div>
+          <div style="flex:1;">
+            <div id="focusTargetText" class="muted" style="font-size:12px;margin-bottom:8px;">Target: 5.5–6h deep study today.</div>
+            <div class="btn-row">
+              <button id="btnFocusStart" class="btn primary sm" type="button">Start</button>
+              <button id="btnFocusLog" class="btn volt sm" type="button">Save Block</button>
+              <button id="btnFocusReset" class="btn sm" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div id="focusOvertimeBanner" class="alert-banner danger hidden">
+          🚨 CAP EXCEEDED! Stop gaming/chat immediately to protect 10:00 PM sleep.
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="prog-row">
+            <div class="prog-label"><span>Study</span><span id="studyProgText" class="tabular">0 / 330m</span></div>
+            <div class="prog-track"><div id="studyProgressBar" class="prog-fill" style="width:0%"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>AI YouTube Shorts</span><span id="shortsProgText" class="tabular">0 / 120m</span></div>
+            <div class="prog-track"><div id="shortsProgressBar" class="prog-fill info" style="width:0%"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>Gaming Cap</span><span id="gamingProgText" class="tabular">0 / 60m</span></div>
+            <div class="prog-track"><div id="gamingProgressBar" class="prog-fill amber" style="width:0%"></div></div>
+          </div>
+          <div class="prog-row" style="margin-bottom:0;">
+            <div class="prog-label"><span>Chat Cap</span><span id="chatProgText" class="tabular">0 / 15m</span></div>
+            <div class="prog-track"><div id="chatProgressBar" class="prog-fill purple" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">20-20-20 Eye &amp; Posture Guard</h2>
+          <button id="toggleEyeGuard" class="btn sm" type="button">Enable</button>
+        </div>
+        <div class="hero-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="muted" style="font-size:12px;">Chime + vibrate every 20 min to look 20ft away (20s) &amp; reset chin-tuck posture.</div>
+          <span id="eyeGuardCountdown" class="status-pill tabular">20:00</span>
+        </div>
+        <div id="eyeGuardAlert" class="alert-banner info hidden">
+          👀 Look 20 feet away for 20 seconds &amp; pull shoulders back!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daily Screen Time Log</h2>
+          <span id="disciplineScoreText" class="status-pill ok tabular">Score: 100</span>
+        </div>
+        <div class="field-grid cols-3" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="phoneHoursInput">Phone (h)</label>
+            <input id="phoneHoursInput" type="number" step="0.1" placeholder="2.0" />
+          </div>
+          <div class="field">
+            <label for="pcHoursInput">PC (h)</label>
+            <input id="pcHoursInput" type="number" step="0.1" placeholder="3.5" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button id="btnSaveScreenLog" class="btn primary block sm" type="button" style="height:37px;">Save</button>
+          </div>
+        </div>
+        <div id="screenTrendChart" class="trend-bars"></div>
+        <div class="micro" style="margin-top:6px;">Green ≤ 6h combined · Red &gt; 6h (auto-updates discipline score).</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+  <div id="modalStudyWizard" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Study Quest Wizard</h3>
+        <button class="icon-btn" data-close-modal="modalStudyWizard" type="button">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="wizExam">Target Exam / Goal</label>
+        <select id="wizExam">
+          <option value="Class 12 Boards">Class 12 Boards</option>
+          <option value="JEE">JEE</option>
+          <option value="NEET">NEET</option>
+          <option value="SAT">SAT</option>
+          <option value="NDA">NDA</option>
+          <option value="CUET">CUET</option>
+          <option value="College">College</option>
+          <option value="Custom Exam">Custom Exam</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="wizDate">Target Exam Date</label>
+        <input id="wizDate" type="date" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="wizHours">Daily Study Hours: <span id="wizHoursVal">5.5</span>h</label>
+        <input id="wizHours" type="range" min="1" max="10" step="0.5" value="5.5" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Subjects &amp; Priority</label>
+        <div id="wizSubjectList" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input id="wizNewSubject" type="text" placeholder="Add subject..." style="flex:1;" />
+          <button id="btnAddWizSubject" class="btn sm sys" type="button">+ Add</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="wizSleep">Hard Sleep Cutoff</label>
+        <input id="wizSleep" type="time" value="22:00" />
+      </div>
+      <button id="btnFinalizeStudyPlan" class="btn primary block" type="button">Build Quest Plan</button>
+    </div>
+  </div>
+
+  <div id="modalAutoAdjust" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>⚡ Auto-Adjust Missed Tasks</h3>
+        <button class="icon-btn" data-close-modal="modalAutoAdjust" type="button">✕</button>
+      </div>
+      <p class="muted micro" style="margin-top:0;">Redistribute unfinished minutes from today.</p>
+      <div class="btn-row" style="flex-direction:column;">
+        <button id="btnAdj3Days" class="btn primary block" type="button">Spread Over Next 3 Days</button>
+        <button id="btnAdjWeekend" class="btn volt block" type="button">Weekend Catch-Up</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalBackup" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Player Settings, RPE Guide &amp; Backup</h3>
+        <button class="icon-btn" data-close-modal="modalBackup" type="button">✕</button>
+      </div>
+      <button id="btnLaunchWizard" class="btn volt sm block" type="button" style="margin-bottom:12px;">✨ Launch Setup Wizard</button>
+      <div class="sys-kicker" style="margin-bottom:6px;">[ ATHLETE PROFILE — MULTI-USER ]</div>
+      <div class="field-grid" style="margin-bottom:8px;">
+        <div class="field"><label for="profName">Player Name</label><input id="profName" type="text" value="Player" /></div>
+        <div class="field"><label for="profAge">Age</label><input id="profAge" type="number" value="16" /></div>
+      </div>
+      <div class="field-grid cols-3" style="margin-bottom:8px;">
+        <div class="field"><label for="profHeight">Height (cm)</label><input id="profHeight" type="number" step="0.5" value="190.5" /></div>
+        <div class="field"><label for="profWeight">Weight (kg)</label><input id="profWeight" type="number" step="0.5" value="85" /></div>
+        <div class="field"><label for="profExp">Experience</label><input id="profExp" type="text" value="6m gym" /></div>
+      </div>
+      <div class="field-grid" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="profGoal">Goal</label>
+          <select id="profGoal">
+            <option value="Athletic Guard / Explosive">Athletic Guard / Explosive</option>
+            <option value="Lean Bulk">Lean Bulk</option>
+            <option value="Weight Loss / Recomp">Weight Loss / Recomp</option>
+            <option value="Maintain">Maintain</option>
+          </select>
+        </div>
+        <div class="field"><label for="profDiet">Diet Preference</label><input id="profDiet" type="text" value="Indian Ovo-Veg (₹100–₹130/day)" /></div>
+      </div>
+      <div class="sys-kicker" style="margin:10px 0 6px;">[ BASELINE STATS (1RM / BEST) ]</div>
+      <div class="field-grid cols-3" style="margin-bottom:8px;">
+        <div class="field"><label for="baseTrapBar">Trap-Bar (kg)</label><input id="baseTrapBar" type="number" value="105" /></div>
+        <div class="field"><label for="baseBench">Bench (kg)</label><input id="baseBench" type="number" value="60" /></div>
+        <div class="field"><label for="basePullups">Pull-up Total</label><input id="basePullups" type="number" value="85" /></div>
+      </div>
+      <div class="field-grid cols-3" style="margin-bottom:8px;">
+        <div class="field"><label for="baseBss">Split Sq (kg)</label><input id="baseBss" type="number" value="20" /></div>
+        <div class="field"><label for="baseOhp">DB OHP (kg)</label><input id="baseOhp" type="number" value="28" /></div>
+        <div class="field"><label for="baseDash">100m (s)</label><input id="baseDash" type="number" step="0.01" value="12.9" /></div>
+      </div>
+      <div class="field-grid" style="margin-bottom:10px;">
+        <div class="field"><label for="baseSVJ">Standing Vert (cm)</label><input id="baseSVJ" type="number" step="0.5" value="58" /></div>
+        <div class="field"><label for="baseAVJ">Approach Vert (cm)</label><input id="baseAVJ" type="number" step="0.5" value="68" /></div>
+      </div>
+      <button id="btnSaveProfile" class="btn sys block" type="button" style="margin-bottom:14px;">Save Profile &amp; Recalculate Targets</button>
+
+      <div class="card" style="background:rgba(255,255,255,0.03); border:1px solid var(--sys-blue); margin-bottom:14px;">
+        <div class="sys-kicker" style="color:var(--sys-blue); margin-bottom:6px;">[ AI COACH API CONFIGURATION (OPTIONAL) ]</div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="aiProvider">AI Provider</label>
+          <select id="aiProvider">
+            <option value="google">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="freellmapi">FreeLLMAPI Local (127.0.0.1:31415)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="aiApiKey">API Key</label>
+          <input id="aiApiKey" type="password" placeholder="sk-... (optional for FreeLLMAPI Local)" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="aiModel">Model Name</label>
+          <select id="aiModel">
+            <optgroup label="Google Gemini">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Google)</option>
+              <option value="gemini-3.7-flash">gemini-3.7-flash (Google)</option>
+              <option value="gemini-flash-latest">gemini-flash-latest (Google)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Google)</option>
+              <option value="gemma-3-27b-it">gemma-3-27b-it (Google)</option>
+            </optgroup>
+            <optgroup label="Groq">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
+              <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Groq)</option>
+              <option value="deepseek-r1-distill-llama-70b">deepseek-r1-distill-llama-70b (Groq)</option>
+              <option value="qwen-qwq-32b">qwen-qwq-32b (Groq)</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Groq)</option>
+            </optgroup>
+            <optgroup label="OpenRouter">
+              <option value="openrouter/auto">openrouter/auto (OpenRouter)</option>
+              <option value="deepseek/deepseek-r1:free">deepseek/deepseek-r1:free (OpenRouter)</option>
+              <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free (OpenRouter)</option>
+              <option value="qwen/qwen-2.5-coder-32b-instruct:free">qwen/qwen-2.5-coder-32b-instruct:free (OpenRouter)</option>
+            </optgroup>
+            <optgroup label="FreeLLMAPI Local">
+              <option value="auto">auto (FreeLLMAPI Local)</option>
+              <option value="gpt-oss-120b">gpt-oss-120b (FreeLLMAPI Local)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (FreeLLMAPI Local)</option>
+              <option value="gemma-4-31b-it">gemma-4-31b-it (FreeLLMAPI Local)</option>
+              <option value="glm-5.3-flash">glm-5.3-flash (FreeLLMAPI Local)</option>
+            </optgroup>
+          </select>
+        </div>
+        <button id="btnSaveAiConfig" class="btn sys sm block" type="button">Save AI Config</button>
+      </div>
+
+      
+      <div class="card" style="background:rgba(255,255,255,0.03); border:1px solid var(--volt); margin-bottom:14px;">
+        <div class="sys-kicker" style="color:var(--volt); margin-bottom:6px;">🎨 Dashboard &amp; Module Customizer</div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Theme Accent Picker</label>
+          <div id="themeAccentPicker" class="segmented cols-4" style="margin-top:4px;">
+            <button class="seg-btn active" data-theme="cyan" type="button" style="color:#38bdf8;">Cyan</button>
+            <button class="seg-btn" data-theme="volt" type="button" style="color:#c6ff00;">Volt</button>
+            <button class="seg-btn" data-theme="orange" type="button" style="color:#ff6b00;">Orange</button>
+            <button class="seg-btn" data-theme="purple" type="button" style="color:#b388ff;">Shadow</button>
+          </div>
+        </div>
+        <div class="sys-kicker" style="margin:8px 0 4px; font-size:9px;">MODULE TOGGLES (Show/Hide)</div>
+        <div id="moduleToggles" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;"></div>
+        <div class="sys-kicker" style="margin:8px 0 4px; font-size:9px;">CARD REORDER (Today Dashboard)</div>
+        <div id="cardReorder" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="sys-kicker" style="margin-bottom:6px;">[ 1–10 RPE RATING GUIDE ]</div>
+      <div id="rpeGuideList" style="margin-bottom:14px;"></div>
+
+      <div class="sys-kicker" style="margin-bottom:6px;">[ OFFLINE BACKUP &amp; RESTORE ]</div>
+      <div class="btn-row" style="flex-direction:column;">
+        <button id="btnExportJson" class="btn primary block" type="button">Download JSON Backup</button>
+        <label class="btn block" style="cursor:pointer;">
+          Import JSON Backup
+          <input id="inputImportJson" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btnResetAllData" class="btn danger block" type="button">Reset App Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalOnboarding" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="modal-sheet onboarding-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="sys-kicker" style="margin-bottom:2px;">[ APEX 32 · ATHLETE CALIBRATION ]</div>
+          <h3 id="onboardTitle" style="margin:0;">New Athlete Setup</h3>
+        </div>
+        <button class="icon-btn" data-close-modal="modalOnboarding" type="button" aria-label="Close Setup Wizard">✕</button>
+      </div>
+
+      <div class="wizard-steps" aria-label="Setup Progress">
+        <span class="wizard-step-dot active" data-step-dot="1">1. Body</span>
+        <span class="wizard-step-dot" data-step-dot="2">2. Goal</span>
+        <span class="wizard-step-dot" data-step-dot="3">3. Diet</span>
+        <span class="wizard-step-dot" data-step-dot="4">4. OS</span>
+      </div>
+
+      <div class="wizard-panel" data-wiz-step="1">
+        <p class="micro muted" style="margin:0 0 10px;">Used for BMR macros and Jump Lab / Vel-RPE pixel-to-cm calibration.</p>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="wizName">Athlete Name</label>
+          <input id="wizName" type="text" placeholder="e.g. Jordan" />
+        </div>
+        <div class="field-grid cols-3" style="margin-bottom:10px;">
+          <div class="field"><label for="wizAge">Age</label><input id="wizAge" type="number" min="12" max="75" value="18" /></div>
+          <div class="field"><label for="wizHeight">Height (cm)</label><input id="wizHeight" type="number" step="0.5" min="130" max="240" value="183" /></div>
+          <div class="field"><label for="wizWeight">Weight (kg)</label><input id="wizWeight" type="number" step="0.5" min="35" max="180" value="76" /></div>
+        </div>
+      </div>
+
+      <div class="wizard-panel hidden" data-wiz-step="2">
+        <p class="micro muted" style="margin:0 0 10px;">Dynamically adapts your workout volume, rest timers, and conditioning finishers.</p>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="wizGoal">Primary Goal</label>
+          <select id="wizGoal">
+            <option value="Athletic Guard / Explosive">Athletic Guard / Explosive</option>
+            <option value="Lean Bulk">Lean Bulk (+1 Compound Set)</option>
+            <option value="Weight Loss / Recomp">Weight Loss / Recomp (+10m Finisher)</option>
+            <option value="Maintain">Maintain</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="wizExp">Training Experience</label>
+          <select id="wizExp">
+            <option value="Beginner (<6m)">Beginner (&lt;6 months)</option>
+            <option value="Intermediate (6–24m)" selected>Intermediate (6–24 months)</option>
+            <option value="Advanced (2y+)">Advanced (2+ years)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="wizard-panel hidden" data-wiz-step="3">
+        <p class="micro muted" style="margin:0 0 10px;">Sets your nutrition preset and daily protein/calorie guidance.</p>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="wizDiet">Diet Preference</label>
+          <select id="wizDiet">
+            <option value="High-Protein Balanced">High-Protein Balanced</option>
+            <option value="Indian Ovo-Veg (₹100–₹130/day)">Indian Ovo-Veg (Budget)</option>
+            <option value="Vegetarian High-Protein">Vegetarian High-Protein</option>
+            <option value="Non-Veg Lean Athlete">Non-Veg Lean Athlete</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="wizard-panel hidden" data-wiz-step="4">
+        <p class="micro muted" style="margin:0 0 8px;">Personalize your OLED accent and toggle optional dashboard modules.</p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Theme Accent</label>
+          <div id="wizThemePicker" class="segmented cols-4" style="margin-top:4px;">
+            <button class="seg-btn active" data-wiz-theme="cyan" type="button" style="color:#38bdf8;">Cyan</button>
+            <button class="seg-btn" data-wiz-theme="volt" type="button" style="color:#c6ff00;">Volt</button>
+            <button class="seg-btn" data-wiz-theme="orange" type="button" style="color:#ff6b00;">Orange</button>
+            <button class="seg-btn" data-wiz-theme="purple" type="button" style="color:#b388ff;">Shadow</button>
+          </div>
+        </div>
+        <div class="wizard-mod-grid" id="wizModuleToggles">
+          <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="rpgBar" checked /> RPG Stats Bar</label>
+          <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="cameraAi" checked /> AI Camera Lab</label>
+          <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="focusTimer" checked /> Focus Timer</label>
+          <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="calendar" checked /> Calendar</label>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px; justify-content:space-between;">
+        <button id="btnWizBack" class="btn sm" type="button" disabled>← Back</button>
+        <button id="btnWizNext" class="btn volt sm" type="button">Next →</button>
+        <button id="btnWizFinish" class="btn volt sm hidden" type="button">🚀 Launch APEX 32</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCustomFood" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Custom Food / Recipe Builder</h3>
+        <button class="icon-btn" data-close-modal="modalCustomFood" type="button">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="cfName">Food Name</label>
+        <input id="cfName" type="text" placeholder="e.g. Mom's Rajma Bowl" />
+      </div>
+      <div class="field-grid cols-3" style="margin-bottom:8px;">
+        <div class="field"><label for="cfServing">Serving (g)</label><input id="cfServing" type="number" value="100" /></div>
+        <div class="field"><label for="cfCals">Calories</label><input id="cfCals" type="number" value="0" /></div>
+        <div class="field"><label for="cfCost">Cost (₹)</label><input id="cfCost" type="number" value="0" /></div>
+      </div>
+      <div class="field-grid cols-3" style="margin-bottom:12px;">
+        <div class="field"><label for="cfProtein">Protein (g)</label><input id="cfProtein" type="number" step="0.1" value="0" /></div>
+        <div class="field"><label for="cfCarbs">Carbs (g)</label><input id="cfCarbs" type="number" step="0.1" value="0" /></div>
+        <div class="field"><label for="cfFat">Fat (g)</label><input id="cfFat" type="number" step="0.1" value="0" /></div>
+      </div>
+      <div class="field-grid" style="margin-bottom:12px;">
+        <div class="field"><label for="cfFiber">Fiber (g)</label><input id="cfFiber" type="number" step="0.1" value="0" /></div>
+        <div class="field"><label for="cfSodium">Sodium (mg)</label><input id="cfSodium" type="number" value="0" /></div>
+      </div>
+      <button id="btnSaveCustomFood" class="btn volt block" type="button">Save to My Foods</button>
+    </div>
+  </div>
+
+  <div id="modalFoodGram" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="fgTitle">Add Food</h3>
+        <button class="icon-btn" data-close-modal="modalFoodGram" type="button">✕</button>
+      </div>
+      <div id="fgUnitTabs" class="segmented hidden" style="margin-bottom:10px;">
+        <button id="fgModeUnit" class="seg-btn active" type="button">Pieces / Scoop</button>
+        <button id="fgModeGrams" class="seg-btn" type="button">Grams / mL</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label id="fgQtyLabel" for="fgGrams">Quantity (grams / ml)</label>
+        <input id="fgGrams" type="number" step="0.5" value="100" />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="fgCookMethod">Cooking Method (Adjusts Calories/Fat)</label>
+        <select id="fgCookMethod">
+          <option value="raw">Raw / Boiled / Steamed (+0 kcal)</option>
+          <option value="roasted">Air-Fried / Roasted (+40 kcal, +4.5g F)</option>
+          <option value="pan">Pan-Tossed / Tadka (+115 kcal, +13g F)</option>
+          <option value="curry">Rich Gravy / Curry (+160 kcal, +14g F, +6g C)</option>
+          <option value="deep">Deep-Fried (+240 kcal, +22g F, +12g C)</option>
+        </select>
+      </div>
+      <div id="fgPreview" class="alert-banner info micro" style="margin-bottom:12px;"></div>
+      <button id="btnConfirmAddFood" class="btn primary block" type="button">Add to Today's Log</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div id="navPill" class="nav-pill"></div>
+    <button class="nav-btn active" data-tab="today" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" data-tab="train" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+      <span>Train</span>
+    </button>
+    <button class="nav-btn" data-tab="hoops" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>
+      <span>Hoops</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Jump Lab</span>
+    </button>
+    <button class="nav-btn" data-tab="diet" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M8 4v4M16 4v4M6 12h12a2 2 0 0 1 2 2v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2a2 2 0 0 1 2-2z"/></svg>
+      <span>Diet</span>
+    </button>
+    <button class="nav-btn" data-tab="focus" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Focus</span>
+    </button>
+  </nav>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
