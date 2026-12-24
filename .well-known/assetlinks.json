@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.vedanshvishen38_cmyk.twa",
+        "sha256_cert_fingerprints": ["76:23:8C:77:EA:A9:FE:8D:F6:EC:10:F5:78:3F:56:96:0D:23:F0:67:C4:06:87:02:F0:92:27:8A:99:BA:34:42"]
+      }
+    }]
 
