@@ -1,0 +1,26 @@
+{
+  "name": "APEX 32 — NBA Transformation OS",
+  "short_name": "APEX 32",
+  "description": "100% offline-first NBA athletic transformation, strength logger, jump lab, diet notebook & focus OS for 120Hz OLED Android.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["fitness", "health", "sports", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
