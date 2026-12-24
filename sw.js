@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apex32-v10';
+const CACHE_NAME = 'apex32-v12';
 const APP_SHELL = [
   './',
   './index.html',

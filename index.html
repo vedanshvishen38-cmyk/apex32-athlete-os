@@ -87,10 +87,6 @@
           <h2 class="card-title">Phase &amp; Iso Cycle</h2>
           <span id="mesoBadge" class="status-pill ok">Meso 1</span>
         </div>
-        <div class="segmented" style="margin-bottom:10px;">
-          <button id="btnPhase1" class="seg-btn" type="button">Mar Board Mode</button>
-          <button id="btnPhase2" class="seg-btn active" type="button">8-Month Lock-In</button>
-        </div>
         <div id="weekSelectorWrap">
           <div class="prog-label">
             <span id="weekLabel">Week 1 of 32</span>
@@ -114,6 +110,17 @@
           </div>
         </div>
         <div id="habitsList" class="check-list"></div>
+        <div class="inline-builder" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <input id="customQuestInput" type="text" placeholder="Add custom quest..." style="flex:1;min-width:140px;" />
+          <select id="customQuestStat" style="width:74px;">
+            <option value="STR">STR</option>
+            <option value="AGI">AGI</option>
+            <option value="VIT">VIT</option>
+            <option value="INT">INT</option>
+            <option value="PER">PER</option>
+          </select>
+          <button id="btnAddQuest" class="btn sys sm" type="button">+ Add Quest</button>
+        </div>
       </div>
 
       <div class="card" id="calendar-card" data-card-id="calendar-card">
@@ -158,6 +165,12 @@
           <span id="liveClockText" class="micro tabular">--:--</span>
         </div>
         <div id="scheduleList" class="schedule-list"></div>
+        <div class="inline-builder" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <input id="customSchedTime" type="text" placeholder="09:00–10:30" style="width:105px;" />
+          <input id="customSchedTitle" type="text" placeholder="Block title..." style="flex:1;min-width:110px;" />
+          <input id="customSchedSub" type="text" placeholder="Subtitle (optional)" style="flex:1;min-width:110px;" />
+          <button id="btnAddSchedBlock" class="btn sys sm" type="button">+ Add Schedule Block</button>
+        </div>
       </div>
     </section>
 
@@ -631,7 +644,7 @@
           <button id="btnOpenCustomFood" class="btn sm" type="button">+ Custom</button>
         </div>
         <div id="foodSearchTabs" class="segmented cols-3" style="margin-bottom:10px;">
-          <button class="seg-btn active" data-ftab="indian" type="button">Local 100+</button>
+          <button class="seg-btn active" data-ftab="indian" type="button">Staples 160+</button>
           <button class="seg-btn" data-ftab="off" type="button">Live Hybrid</button>
           <button class="seg-btn" data-ftab="custom" type="button">My Foods</button>
         </div>
@@ -856,6 +869,45 @@
         <div class="field"><label for="profWeight">Weight (kg)</label><input id="profWeight" type="number" step="0.5" value="85" /></div>
         <div class="field"><label for="profExp">Experience</label><input id="profExp" type="text" value="6m gym" /></div>
       </div>
+      <div class="field-grid cols-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="profCountry">Country / Region</label>
+          <select id="profCountry">
+            <option value="Global">Other / Global</option>
+            <option value="India">India</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Europe">Europe</option>
+            <option value="Canada">Canada</option>
+            <option value="Australia">Australia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="profSex">Sex (BMR)</label>
+          <select id="profSex">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-grid cols-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="profUnits">Units</label>
+          <select id="profUnits">
+            <option value="metric">Metric (cm / kg)</option>
+            <option value="imperial">Imperial (ft·in / lbs)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="profCurrency">Currency</label>
+          <select id="profCurrency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+          </select>
+        </div>
+      </div>
       <div class="field-grid" style="margin-bottom:8px;">
         <div class="field">
           <label for="profGoal">Goal</label>
@@ -997,6 +1049,45 @@
           <div class="field"><label for="wizHeight">Height (cm)</label><input id="wizHeight" type="number" step="0.5" min="130" max="240" value="183" /></div>
           <div class="field"><label for="wizWeight">Weight (kg)</label><input id="wizWeight" type="number" step="0.5" min="35" max="180" value="76" /></div>
         </div>
+        <div class="field-grid cols-2" style="margin-bottom:8px;">
+          <div class="field">
+            <label for="wizCountry">Country / Region</label>
+            <select id="wizCountry">
+              <option value="Global">Other / Global</option>
+              <option value="India">India</option>
+              <option value="United States">United States</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Europe">Europe</option>
+              <option value="Canada">Canada</option>
+              <option value="Australia">Australia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wizSex">Sex (BMR)</label>
+            <select id="wizSex">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-grid cols-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="wizUnits">Units</label>
+            <select id="wizUnits">
+              <option value="metric">Metric (cm / kg)</option>
+              <option value="imperial">Imperial (ft·in / lbs)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wizCurrency">Currency</label>
+            <select id="wizCurrency">
+              <option value="₹">₹ INR</option>
+              <option value="$">$ USD</option>
+              <option value="€">€ EUR</option>
+              <option value="£">£ GBP</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div class="wizard-panel hidden" data-wiz-step="2">
@@ -1049,6 +1140,7 @@
           <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="cameraAi" checked /> AI Camera Lab</label>
           <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="focusTimer" checked /> Focus Timer</label>
           <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="calendar" checked /> Calendar</label>
+          <label class="wiz-toggle"><input type="checkbox" data-wiz-mod="hoops" checked /> Hoops AI Tab</label>
         </div>
       </div>
 

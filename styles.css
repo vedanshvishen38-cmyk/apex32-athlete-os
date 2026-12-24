@@ -70,9 +70,11 @@ body {
 .danger { color: var(--danger); }
 
 .app-header {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 40;
+  left: 0;
+  right: 0;
+  z-index: 60;
   padding: env(safe-area-inset-top) 12px 6px;
   background: rgba(0, 0, 0, 0.84);
   backdrop-filter: blur(18px);
@@ -190,7 +192,7 @@ body {
 .app-main {
   max-width: 700px;
   margin: 0 auto;
-  padding: 12px 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 100px);
+  padding: calc(var(--header-h) + env(safe-area-inset-top) + 12px) 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 100px);
 }
 
 .tab-panel {

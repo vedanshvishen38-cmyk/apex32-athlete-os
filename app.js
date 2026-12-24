@@ -37,7 +37,7 @@
     achStats: { proteinStreak: 0, waterStreak: 0, budgetPacks: 0, recordedClips: 0, bestSprint100: null },
     uiConfig: {
       theme: 'cyan',
-      modules: { rpgBar: true, calendar: true, chronicle: true, lookmaxx: true, focusTimer: true, cameraAi: true },
+      modules: { rpgBar: true, calendar: true, chronicle: true, lookmaxx: false, focusTimer: true, cameraAi: true, hoops: true },
       cardOrder: ['hunter-card', 'phase-card', 'habits-card', 'calendar-card', 'achievements-card', 'chronicle-card', 'schedule-card']
     }
   };
@@ -355,6 +355,15 @@
     const s = state;
     const pName = document.getElementById('hunterNameDisplay');
     if (pName) pName.innerText = s.player.name;
+    const hMeta = document.getElementById('hunterMetaLine');
+    if (hMeta) {
+      const htCm = parseFloat(s.player.heightCm) || 190.5;
+      const wtKg = parseFloat(s.player.weightKg) || 85;
+      const isImp = s.player.units === 'imperial';
+      const htStr = isImp ? `${Math.floor((htCm / 2.54) / 12)}'${Math.round((htCm / 2.54) % 12)}"` : `${Math.round(htCm)} cm`;
+      const wtStr = isImp ? `${Math.round(wtKg * 2.20462)} lbs` : `${Math.round(wtKg)} kg`;
+      hMeta.innerText = `${htStr} · ${wtStr} · ${s.player.goal || 'Athlete'}`;
+    }
     const pLv = document.getElementById('hunterLevelDisplay');
     if (pLv) pLv.innerText = s.level;
     const pStr = document.getElementById('streakCount');
@@ -407,11 +416,17 @@
 
   function renderHabits() {
     const list = document.getElementById('habitsList');
-    if (!list || !DATA.NON_NEGOTIABLES) return;
+    if (!list) return;
+    if (!Array.isArray(state.customQuests)) state.customQuests = [];
+    const allQuests = [...(DATA.NON_NEGOTIABLES || []), ...state.customQuests];
     list.innerHTML = '';
     let doneCount = 0;
-    DATA.NON_NEGOTIABLES.forEach(h => {
+    if (allQuests.length === 0) {
+      list.innerHTML = '<div class="micro muted" style="padding:8px 0;">No daily quests yet. Add your own below!</div>';
+    }
+    allQuests.forEach(h => {
       const checked = state.habits[h.id] || false;
+      const isCustom = state.customQuests.some(cq => cq.id === h.id);
       if (checked) doneCount++;
       const item = document.createElement('div');
       item.className = `check-item ${checked ? 'active' : ''}`;
@@ -421,6 +436,7 @@
           <div class="k">${h.label}</div>
           <div class="micro">${h.meta}</div>
         </div>
+        ${isCustom ? '<button class="btn sm danger cq-del" type="button" aria-label="Delete quest" style="padding:2px 7px;margin-left:6px;">×</button>' : ''}
       `;
       item.onclick = () => {
         state.habits[h.id] = !state.habits[h.id];
@@ -432,10 +448,37 @@
         }
         saveState();
       };
+      const delBtn = item.querySelector('.cq-del');
+      if (delBtn) {
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          state.customQuests = state.customQuests.filter(cq => cq.id !== h.id);
+          delete state.habits[h.id];
+          saveState();
+          renderHabits();
+          renderChronicle();
+        };
+      }
       list.appendChild(item);
     });
 
-    const pct = Math.round((doneCount / DATA.NON_NEGOTIABLES.length) * 100);
+    const btnAddQuest = document.getElementById('btnAddQuest');
+    if (btnAddQuest && !btnAddQuest._wired) {
+      btnAddQuest._wired = true;
+      btnAddQuest.onclick = () => {
+        const inp = document.getElementById('customQuestInput');
+        const sel = document.getElementById('customQuestStat');
+        const label = (inp && inp.value || '').trim();
+        if (!label) return;
+        const stat = (sel && sel.value) || 'STR';
+        state.customQuests.push({ id: 'cq_' + Date.now(), label, meta: `+${stat}`, stat, xp: 20 });
+        if (inp) inp.value = '';
+        saveState();
+        renderHabits();
+      };
+    }
+
+    const pct = allQuests.length > 0 ? Math.round((doneCount / allQuests.length) * 100) : 0;
     const pText = document.getElementById('habitsProgressText');
     if (pText) pText.innerText = pct + '%';
     const ring = document.getElementById('habitsProgressRing');
@@ -446,12 +489,12 @@
 
     const banner = document.getElementById('questStatusBanner');
     if (banner) {
-      if (pct === 100) {
+      if (allQuests.length > 0 && pct === 100) {
         banner.innerText = 'QUEST COMPLETE: Shadow Monarch Potential Detected (+Streak)';
         banner.className = 'alert-banner ok';
       } else {
         const now = new Date();
-        if (now.getHours() >= 21) {
+        if (allQuests.length > 0 && now.getHours() >= 21) {
           banner.innerText = 'PENALTY ZONE: Unfinished tasks will reset streak at 22:00.';
           banner.className = 'alert-banner danger';
         } else {
@@ -463,24 +506,61 @@
 
   function renderSchedule() {
     const list = document.getElementById('scheduleList');
-    if (!list || !DATA.DAILY_SCHEDULE) return;
+    if (!list) return;
+    if (!Array.isArray(state.customSchedule)) state.customSchedule = [];
+    const allBlocks = [...(DATA.DAILY_SCHEDULE || []), ...state.customSchedule];
     list.innerHTML = '';
     const now = new Date();
     const currentMins = now.getHours() * 60 + now.getMinutes();
-    
-    DATA.DAILY_SCHEDULE.forEach(item => {
-      const isActive = currentMins >= item.start && currentMins < item.end;
+
+    if (allBlocks.length === 0) {
+      list.innerHTML = '<div class="micro muted" style="padding:8px 0;">No schedule blocks yet. Add your own below!</div>';
+    }
+    allBlocks.forEach(item => {
+      const isActive = item.start != null && item.end != null && currentMins >= item.start && currentMins < item.end;
+      const isCustom = state.customSchedule.some(cs => cs.id === item.id);
       const row = document.createElement('div');
       row.className = `schedule-item ${isActive ? 'active' : ''}`;
       row.innerHTML = `
         <div class="time-col">${item.time}</div>
-        <div class="content-col">
+        <div class="content-col" style="flex:1;">
           <div class="k">${item.title} ${isActive ? '<span class="status-pill ok micro" style="margin-left:4px;">NOW</span>' : ''}</div>
-          <div class="micro">${item.sub}</div>
+          <div class="micro">${item.sub || ''}</div>
         </div>
+        ${isCustom ? '<button class="btn sm danger cs-del" type="button" aria-label="Delete block" style="padding:2px 7px;margin-left:6px;align-self:center;">×</button>' : ''}
       `;
+      const delBtn = row.querySelector('.cs-del');
+      if (delBtn) {
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          state.customSchedule = state.customSchedule.filter(cs => cs.id !== item.id);
+          saveState();
+          renderSchedule();
+        };
+      }
       list.appendChild(row);
     });
+
+    const btnAddSched = document.getElementById('btnAddSchedBlock');
+    if (btnAddSched && !btnAddSched._wired) {
+      btnAddSched._wired = true;
+      btnAddSched.onclick = () => {
+        const tEl = document.getElementById('customSchedTime');
+        const tiEl = document.getElementById('customSchedTitle');
+        const sEl = document.getElementById('customSchedSub');
+        const title = (tiEl && tiEl.value || '').trim();
+        if (!title) return;
+        const time = (tEl && tEl.value || '').trim() || 'Flex';
+        const sub = (sEl && sEl.value || '').trim();
+        state.customSchedule.push({ id: 'cs_' + Date.now(), time, title, sub });
+        if (tEl) tEl.value = '';
+        if (tiEl) tiEl.value = '';
+        if (sEl) sEl.value = '';
+        saveState();
+        renderSchedule();
+      };
+    }
+
     const clock = document.getElementById('liveClockText');
     if (clock) clock.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
@@ -495,10 +575,11 @@
       cNote.value = entry.note;
     }
     const summary = document.getElementById('chronicleSummary');
-    if (summary && DATA.NON_NEGOTIABLES) {
-      const hDone = DATA.NON_NEGOTIABLES.filter(h => state.habits[h.id]).length;
+    if (summary) {
+      const allQuests = [...(DATA.NON_NEGOTIABLES || []), ...(Array.isArray(state.customQuests) ? state.customQuests : [])];
+      const hDone = allQuests.filter(h => state.habits[h.id]).length;
       const foodCals = state.foodLog.reduce((acc, f) => acc + (f.cals * (f.servings || 1)), 0);
-      summary.innerHTML = `<div class="micro">Quests: ${hDone}/${DATA.NON_NEGOTIABLES.length} · Food: ${Math.round(foodCals)} kcal · Water: ${state.waterL}L · Focus: ${Math.round(state.focusMins.study)}m Study</div>`;
+      summary.innerHTML = `<div class="micro">Quests: ${hDone}/${allQuests.length} · Food: ${Math.round(foodCals)} kcal · Water: ${state.waterL}L · Focus: ${Math.round(state.focusMins.study)}m Study</div>`;
     }
   }
 
@@ -586,6 +667,10 @@
     setVal('profExp', p.exp);
     setVal('profGoal', p.goal);
     setVal('profDiet', p.dietPref || p.diet);
+    setVal('profCountry', p.country || 'Global');
+    setVal('profSex', p.sex || 'Male');
+    setVal('profUnits', p.units || 'metric');
+    setVal('profCurrency', p.currency || '$');
 
     setVal('trapBar', p.trapBar); setVal('baseTrapBar', p.trapBar);
     setVal('bench', p.bench); setVal('baseBench', p.bench);
@@ -869,7 +954,13 @@
       if (fibText) fibText.innerText = Math.round(fib) + 'g';
 
       const costText = document.getElementById('dietCostText');
-      if (costText) costText.innerText = `₹${Math.round(cost)}`;
+      const cur = state.player.currency || '$';
+      if (costText) costText.innerText = `${cur}${Math.round(cost)}`;
+      const btnPack = document.getElementById('btnLoadBudgetPack');
+      if (btnPack) {
+        const isIndia = state.player.country === 'India' || cur === '₹';
+        btnPack.innerText = isIndia ? '+₹120 Pack' : '+High-Protein Starter Pack';
+      }
 
       const score = Math.min(100, (p / goalProtein * 40) + (c <= goalCals ? 30 : 10) + ((state.waterL / (state.player.goalWaterL || 3.5)) * 30));
       const sVal = document.getElementById('dietScoreValue');
@@ -1127,7 +1218,13 @@
           const [offResults, usdaResults] = await Promise.all([fetchOpenFoodFacts(q), fetchUSDA(q)]);
           const apiResults = [...offResults, ...usdaResults];
           if (!state.offCache) state.offCache = {};
-          state.offCache[q.toLowerCase()] = apiResults;
+          const cacheKey = q.toLowerCase();
+          if (state.offCache[cacheKey]) delete state.offCache[cacheKey];
+          state.offCache[cacheKey] = apiResults;
+          const cacheKeys = Object.keys(state.offCache);
+          if (cacheKeys.length > 25) {
+            cacheKeys.slice(0, cacheKeys.length - 25).forEach(k => delete state.offCache[k]);
+          }
           saveState();
           const finalCounts = renderMerged(q);
           if (status) status.innerText = `Local first (${finalCounts.localCount}) · Open Food Facts + USDA (${apiResults.length})`;
@@ -1636,10 +1733,15 @@
       }
       if (/\b(turn\s+on|start|enable|open|launch)\b.*\b(ball ai|hoops camera|camera|cam|tracker|dribble)\b/.test(lower)) {
         const onHoops = document.querySelector('#view-hoops.active, #tab-hoops.active, [data-tab="hoops"].active');
-        const btn = onHoops
-          ? (document.getElementById('btnToggleHoopsCam') || document.getElementById('btnToggleCamera'))
-          : (document.getElementById('btnToggleCamera') || document.getElementById('btnToggleHoopsCam'));
-        if (btn) { btn.click(); reply('Ball AI camera activated, sir.'); return; }
+        if (!onHoops) {
+          navClick('[data-tab="hoops"], #tabHoops, [data-view="hoops"]');
+        }
+        setTimeout(() => {
+          const btn = document.getElementById('btnToggleHoopsCam') || document.getElementById('btnToggleCamera');
+          if (btn) btn.click();
+        }, 120);
+        reply('Ball AI camera activated, sir.');
+        return;
       }
 
       // 1. Water logging: "log 500ml water", "add 1 liter water", "drank 250 ml"
@@ -2270,6 +2372,7 @@
         const btn = document.createElement('button');
         btn.className = `seg-btn ${d === this.activeDay ? 'active' : ''}`;
         btn.type = 'button';
+        btn.dataset.day = d;
         btn.innerText = d;
         btn.onclick = () => {
           this.activeDay = d;
@@ -2757,8 +2860,14 @@
         cell.onclick = () => {
           const dStr = cell.dataset.date;
           if (!dStr) return;
-          const log = state.dailyLogs && state.dailyLogs[dStr];
-          showToast(log ? `📅 ${dStr}: ${log.workoutTitle || 'Saved'}` : `📅 ${dStr}: ${state.calendarLog[dStr] || 'No log'}`);
+          if (!state.calendarLog) state.calendarLog = {};
+          const cur = state.calendarLog[dStr];
+          if (cur === 'completed') state.calendarLog[dStr] = 'rest';
+          else if (cur === 'rest') delete state.calendarLog[dStr];
+          else state.calendarLog[dStr] = 'completed';
+          saveState();
+          this.renderCalendar();
+          showToast(`📅 ${dStr}: ${state.calendarLog[dStr] || 'Cleared'}`);
         };
       });
     },
@@ -3227,15 +3336,37 @@
     renderStrengthRanks() {
       const list = document.getElementById('strengthRanksList');
       if (!list || !DATA.STRENGTH_TIERS) return;
+      const bw = parseFloat(state.player.weightKg) || 85;
+      const htCm = parseFloat(state.player.heightCm) || 190.5;
+      const isImp = state.player.units === 'imperial';
+      const calibEl = document.getElementById('strengthCalibLabel');
+      if (calibEl) {
+        const wtStr = isImp ? `${Math.round(bw * 2.20462)} lbs` : `${Math.round(bw)} kg`;
+        const htStr = isImp ? `${Math.floor((htCm / 2.54) / 12)}'${Math.round((htCm / 2.54) % 12)}"` : `${Math.round(htCm)} cm`;
+        calibEl.innerText = `Calibrated · ${wtStr} / ${htStr}`;
+      }
+      const multMap = {
+        trapBar: [1.0, 1.5, 2.0, 2.5],
+        bench: [0.75, 1.0, 1.25, 1.5],
+        pullups: [1.0, 1.15, 1.3, 1.5],
+        bss: [0.25, 0.5, 0.75, 1.0],
+        ohp: [0.35, 0.5, 0.65, 0.85]
+      };
+      const tierLabels = ['Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite'];
       list.innerHTML = '';
       DATA.STRENGTH_TIERS.forEach(group => {
         const current = state.player[group.key] || 0;
-        let currentTier = group.tiers[0];
-        group.tiers.forEach(t => { if (current >= t.kg) currentTier = t; });
+        const mults = multMap[group.key];
+        const tiers = mults
+          ? [{ kg: 0, label: tierLabels[0] }, ...mults.map((m, i) => ({ kg: Math.round(bw * m), label: tierLabels[i + 1] }))]
+          : group.tiers;
+        let currentTier = tiers[0];
+        tiers.forEach(t => { if (current >= t.kg) currentTier = t; });
+        const maxKg = Math.max(1, tiers[tiers.length - 1].kg);
         const row = document.createElement('div');
         row.className = 'prog-row';
-        const pct = Math.min(100, (current / group.tiers[4].kg) * 100);
-        row.innerHTML = `<div class="prog-label"><span>${group.name}</span><span class="micro">${currentTier.label} (${current}${group.unit})</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>`;
+        const pct = Math.min(100, (current / maxKg) * 100);
+        row.innerHTML = `<div class="prog-label"><span>${group.name}</span><span class="micro">${currentTier.label} (${current}${group.unit} / ${maxKg}${group.unit})</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>`;
         list.appendChild(row);
       });
     },
@@ -5582,7 +5713,8 @@
         { id: 'chronicle', name: 'System Chronicle Diary' },
         { id: 'lookmaxx', name: 'Lookmaxxing & Hygiene' },
         { id: 'focusTimer', name: 'AI Shorts & Gaming Caps' },
-        { id: 'cameraAi', name: 'Camera AI Vision' }
+        { id: 'cameraAi', name: 'Camera AI Vision' },
+        { id: 'hoops', name: 'Hoops AI Tab' }
       ];
       togglesContainer.innerHTML = '';
       moduleList.forEach(m => {
@@ -5703,6 +5835,12 @@
     // cameraAi -> cameraai-card
     const camCard = document.getElementById('cameraai-card');
     if (camCard) camCard.classList.toggle('hidden', mods.cameraAi === false);
+
+    // hoops -> [data-tab="hoops"] & #tab-hoops
+    const hoopsBtn = document.querySelector('[data-tab="hoops"]');
+    const hoopsTab = document.getElementById('tab-hoops');
+    if (hoopsBtn) hoopsBtn.classList.toggle('hidden', mods.hoops === false);
+    if (hoopsTab && mods.hoops === false) hoopsTab.classList.remove('active');
   }
 
   const APEX_SETTINGS = {
@@ -5753,6 +5891,28 @@
         };
       }
 
+      // Auto-link country to smart defaults for units & currency
+      const applyCountryDefaults = (country, unitsId, currencyId) => {
+        const defaults = {
+          'India': { units: 'metric', currency: '₹' },
+          'United States': { units: 'imperial', currency: '$' },
+          'United Kingdom': { units: 'imperial', currency: '£' },
+          'Europe': { units: 'metric', currency: '€' },
+          'Canada': { units: 'metric', currency: '$' },
+          'Australia': { units: 'metric', currency: '$' },
+          'Global': { units: 'metric', currency: '$' }
+        };
+        const d = defaults[country] || defaults['Global'];
+        const uEl = document.getElementById(unitsId);
+        const cEl = document.getElementById(currencyId);
+        if (uEl) uEl.value = d.units;
+        if (cEl) cEl.value = d.currency;
+      };
+      const profCountryEl = document.getElementById('profCountry');
+      if (profCountryEl) {
+        profCountryEl.onchange = () => applyCountryDefaults(profCountryEl.value, 'profUnits', 'profCurrency');
+      }
+
       // Wire profile buttons
       const btnSaveProfile = document.getElementById('btnSaveProfile');
       if (btnSaveProfile) {
@@ -5768,6 +5928,10 @@
           p.heightCm = parseFloat(document.getElementById('profHeight')?.value) || p.heightCm;
           p.weightKg = parseFloat(document.getElementById('profWeight')?.value) || p.weightKg;
           p.experience = document.getElementById('profExp')?.value || p.experience;
+          p.country = document.getElementById('profCountry')?.value || p.country || 'Global';
+          p.sex = document.getElementById('profSex')?.value || p.sex || 'Male';
+          p.units = document.getElementById('profUnits')?.value || p.units || 'metric';
+          p.currency = document.getElementById('profCurrency')?.value || p.currency || '$';
           p.goal = document.getElementById('profGoal')?.value || p.goal;
           p.diet = document.getElementById('profDiet')?.value || p.diet;
           p.dietPref = p.diet;
@@ -5783,7 +5947,8 @@
 
           const wt = p.weightKg || 85;
           const ht = p.heightCm || 190.5;
-          const bmr = 10 * wt + 6.25 * ht - 5 * (p.age || 16) + 5;
+          const sexOffset = p.sex === 'Female' ? -161 : 5;
+          const bmr = 10 * wt + 6.25 * ht - 5 * (p.age || 16) + sexOffset;
           const activityMult = p.goal === 'Weight Loss / Recomp' ? 1.375 : p.goal === 'Lean Bulk' ? 1.725 : 1.55;
           p.goalCals = Math.round(bmr * activityMult);
           p.goalProtein = Math.round(wt * 2);
@@ -5864,6 +6029,26 @@
       if (btnNext) btnNext.onclick = () => this.go(this.step + 1);
       if (btnFinish) btnFinish.onclick = () => this.finish();
 
+      const wizCountryEl = document.getElementById('wizCountry');
+      if (wizCountryEl) {
+        wizCountryEl.onchange = () => {
+          const defaults = {
+            'India': { units: 'metric', currency: '₹' },
+            'United States': { units: 'imperial', currency: '$' },
+            'United Kingdom': { units: 'imperial', currency: '£' },
+            'Europe': { units: 'metric', currency: '€' },
+            'Canada': { units: 'metric', currency: '$' },
+            'Australia': { units: 'metric', currency: '$' },
+            'Global': { units: 'metric', currency: '$' }
+          };
+          const d = defaults[wizCountryEl.value] || defaults['Global'];
+          const uEl = document.getElementById('wizUnits');
+          const cEl = document.getElementById('wizCurrency');
+          if (uEl) uEl.value = d.units;
+          if (cEl) cEl.value = d.currency;
+        };
+      }
+
       document.querySelectorAll('#wizThemePicker .seg-btn').forEach(btn => {
         btn.onclick = () => {
           document.querySelectorAll('#wizThemePicker .seg-btn').forEach(b => b.classList.remove('active'));
@@ -5884,6 +6069,10 @@
       setVal('wizWeight', p.weightKg || 76);
       setVal('wizGoal', p.goal || 'Athletic Guard / Explosive');
       setVal('wizDiet', p.diet || 'High-Protein Balanced');
+      setVal('wizCountry', p.country || 'Global');
+      setVal('wizSex', p.sex || 'Male');
+      setVal('wizUnits', p.units || 'metric');
+      setVal('wizCurrency', p.currency || '$');
       this.step = 1;
       this.renderStep();
       modal.classList.remove('hidden');
@@ -5916,12 +6105,17 @@
       p.weightKg = parseFloat(document.getElementById('wizWeight')?.value) || p.weightKg || 76;
       p.goal = document.getElementById('wizGoal')?.value || p.goal;
       p.experience = document.getElementById('wizExp')?.value || p.experience;
+      p.country = document.getElementById('wizCountry')?.value || p.country || 'Global';
+      p.sex = document.getElementById('wizSex')?.value || p.sex || 'Male';
+      p.units = document.getElementById('wizUnits')?.value || p.units || 'metric';
+      p.currency = document.getElementById('wizCurrency')?.value || p.currency || '$';
       p.diet = document.getElementById('wizDiet')?.value || p.diet;
       p.dietPref = p.diet;
 
       // Recalculate BMR & macro targets
       const wt = p.weightKg || 76, ht = p.heightCm || 183;
-      const bmr = 10 * wt + 6.25 * ht - 5 * (p.age || 18) + 5;
+      const sexOffset = p.sex === 'Female' ? -161 : 5;
+      const bmr = 10 * wt + 6.25 * ht - 5 * (p.age || 18) + sexOffset;
       const mult = p.goal === 'Weight Loss / Recomp' ? 1.375 : p.goal === 'Lean Bulk' ? 1.725 : 1.55;
       p.goalCals = Math.round(bmr * mult);
       p.goalProtein = Math.round(wt * 2);

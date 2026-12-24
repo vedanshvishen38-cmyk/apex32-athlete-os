@@ -2,13 +2,17 @@
 
 window.APEX_DATA = {
   DEFAULT_PROFILE: {
-    name: 'Player',
+    name: 'Athlete',
     age: 16,
     heightCm: 190.5,
     weightKg: 85,
     experience: '6 months gym',
     goal: 'Athletic Guard / Explosive',
     dietPref: 'Indian Ovo-Veg (₹100–₹130/day)',
+    country: 'Global',
+    sex: 'Male',
+    units: 'metric',
+    currency: '$',
     goalCals: 2850,
     goalProtein: 160,
     goalCarbs: 340,
@@ -56,15 +60,7 @@ window.APEX_DATA = {
     { rpe: 'CAM', desc: 'Velocity-Based RPE: App tracks concentric speed (m/s proxy) & suggests RPE 7–10 as reps slow near failure.' }
   ],
 
-  DAILY_SCHEDULE: [
-    { start: 360, end: 390, time: '06:00–06:30', title: 'Wake & Hydrate', sub: '500ml water + electrolytes, knee readiness check' },
-    { start: 390, end: 480, time: '06:30–08:00', title: 'Gym Session (Hard Cap)', sub: 'Trap Bar, BB, DB, Cables, Pull-up Bar ONLY' },
-    { start: 480, end: 1050, time: '08:00–17:30', title: 'School / Deep Study', sub: '5.5–6h focused work · 20-20-20 eyes & posture' },
-    { start: 1050, end: 1110, time: '17:30–18:30', title: 'Basketball Court (60m)', sub: 'Guard handles, jump stops, high-glass & shooting' },
-    { start: 1110, end: 1260, time: '18:30–21:00', title: 'Study / AI YouTube Shorts', sub: '2h AI Shorts creation + dinner & braces care' },
-    { start: 1260, end: 1320, time: '21:00–22:00', title: 'Gaming (60m) / Chat (15m)', sub: 'Hard stop at 21:55 · wind down & screens off' },
-    { start: 1320, end: 1440, time: '22:00–06:00', title: 'Strict Sleep (8h)', sub: 'GH release, tendon repair & memory lock-in' }
-  ],
+  DAILY_SCHEDULE: [],
 
   ISOMETRIC_CYCLE: [
     {
@@ -107,17 +103,7 @@ window.APEX_DATA = {
     { name: 'Single-Leg Glute Bridge Iso', rx: '3 × 30s/side', sets: 3, type: 'timed', cue: 'Keep hips level, drive through heel, unload front of knee.' }
   ],
 
-  NON_NEGOTIABLES: [
-    { id: 'workout', label: 'Gym or Board-Exam Home Routine', meta: '+STR', stat: 'STR', xp: 45 },
-    { id: 'court', label: '60-min Court Skills Session', meta: '+AGI', stat: 'AGI', xp: 40 },
-    { id: 'study', label: '5.5–6h Focused Study', meta: '+INT', stat: 'INT', xp: 55 },
-    { id: 'shorts', label: '2h AI YouTube Shorts Creation', meta: '+INT', stat: 'INT', xp: 35 },
-    { id: 'water', label: '3.5L Hydration Target', meta: '+VIT', stat: 'VIT', xp: 20 },
-    { id: 'eye20', label: '20-20-20 Eye Rule Active', meta: '+INT', stat: 'INT', xp: 15 },
-    { id: 'posture', label: 'Desk Posture / Chin-Tuck Resets', meta: '+PER', stat: 'PER', xp: 20 },
-    { id: 'hygiene', label: 'Braces Oral Care, Scalp & Skin', meta: '+PER', stat: 'PER', xp: 25 },
-    { id: 'nodoom', label: 'Zero Doomscrolling', meta: '+PER', stat: 'PER', xp: 30 }
-  ],
+  NON_NEGOTIABLES: [],
 
   PHASE1_BOARD_PLAN: {
     Mon: {
@@ -196,7 +182,7 @@ window.APEX_DATA = {
   WEEKLY_WORKOUT_PLAN: {
     Mon: {
       title: 'Lower A — Max Force & 1-Foot Jump',
-      subtitle: '6:30–8:00 AM · Trap Bar, BB, DBs, Bench, Cable ONLY',
+      subtitle: '60–90 min · Flexible Schedule · Trap Bar, BB, DBs, Bench, Cable ONLY',
       exercises: [
         { id: 'mon_warm', name: 'Warmup: Tibialis, Hip Flexor & Pogo Prep', rx: '8 min', sets: 1, rest: 0, type: 'warmup', cue: 'Light ankle bounce & glute activation before max CNS output.', category: 'prehab' },
         { id: 'mon_iso_pair', name: 'Trap-Bar Mid-Thigh Pull (Iso)', rx: '2 × 3s', sets: 2, rest: 180, type: 'timed', cue: 'Pull immovable pins at 100% intent. Full CNS & ATP recovery—DO NOT rush.', category: 'cns', isIso: true, isoSlot: 'lower' },
@@ -212,7 +198,7 @@ window.APEX_DATA = {
     },
     Tue: {
       title: 'Upper A — Giannis V-Taper & Explosive Push',
-      subtitle: '6:30–8:00 AM · Heavy horizontal push + weighted pull',
+      subtitle: '60–90 min · Flexible Schedule · Heavy horizontal push + weighted pull',
       exercises: [
         { id: 'tue_exp_push', name: 'Explosive Push-ups (Clap / Max Speed)', rx: '3 × 5', sets: 3, rest: 120, type: 'bodyweight', cue: 'Fastest possible press off floor. Stop if speed drops.', category: 'cns' },
         { id: 'bench_press', name: 'Barbell Bench Press', rx: '3 × 6', sets: 3, rest: 150, type: 'weighted', cue: 'Tuck elbows ~45°, retract scapula, drive bar explosively.', category: 'heavy', rankKey: 'bench' },
@@ -238,7 +224,7 @@ window.APEX_DATA = {
     },
     Thu: {
       title: 'Lower B — Speed, 2-Foot Power & Immovable Base',
-      subtitle: '6:30–8:00 AM · Sprint mechanics + vertical explosiveness',
+      subtitle: '60–90 min · Flexible Schedule · Sprint mechanics + vertical explosiveness',
       exercises: [
         { id: 'thu_sprint', name: '10m / 20m Max Sprints', rx: '4×10m, 2×20m', sets: 6, rest: 180, type: 'timed', cue: 'Log seconds or distance. Full CNS & ATP recovery—DO NOT rush.', category: 'cns' },
         { id: 'thu_iso_b', name: 'Fixed-Bar / Wall Push (Iso)', rx: '2 × 3s', sets: 2, rest: 180, type: 'timed', cue: 'Maximum instantaneous force into fixed bar (Contrast B).', category: 'cns', isIso: true, isoSlot: 'upper' },
@@ -262,7 +248,7 @@ window.APEX_DATA = {
     },
     Sat: {
       title: 'Upper B — Hypertrophy, Rear Delts & Reactive Core',
-      subtitle: '6:30–8:00 AM · V-taper width, shoulders & core circuit',
+      subtitle: '60–90 min · Flexible Schedule · V-taper width, shoulders & core circuit',
       exercises: [
         { id: 'sat_plyo', name: 'Plyo Push-ups', rx: '3 × 4', sets: 3, rest: 120, type: 'bodyweight', cue: 'Crisp upper-body pop, soft elbow catch.', category: 'cns' },
         { id: 'sat_inc', name: 'Incline DB Press', rx: '3 × 8', sets: 3, rest: 120, type: 'weighted', cue: '30° bench angle for upper-chest shelf.', category: 'heavy' },
@@ -557,17 +543,78 @@ window.APEX_DATA = {
     { id: 'pav_bhaji', name: 'Pav Bhaji (Home)', cals: 165, p: 4.2, c: 24, f: 6.0, fib: 3.5, na: 360, defaultG: 250, costPer100: 14 },
     { id: 'chole_bhature', name: 'Chole Bhature (Street)', cals: 280, p: 7.2, c: 34, f: 12.8, fib: 4.0, na: 420, defaultG: 250, costPer100: 20 },
     { id: 'samosa', name: 'Samosa (1 piece)', cals: 308, p: 5.0, c: 32, f: 18, fib: 3.0, na: 390, defaultG: 85, unitName: 'piece', unitG: 85, defaultUnits: 1, costPer100: 18 },
-    { id: 'maggi', name: 'Instant Noodles (Dry)', cals: 427, p: 8.5, c: 63.5, f: 15.7, fib: 2.8, na: 1200, defaultG: 70, unitName: 'pack', unitG: 70, defaultUnits: 1, costPer100: 20 }
+    { id: 'maggi', name: 'Instant Noodles (Dry)', cals: 427, p: 8.5, c: 63.5, f: 15.7, fib: 2.8, na: 1200, defaultG: 70, unitName: 'pack', unitG: 70, defaultUnits: 1, costPer100: 20 },
+    // 60+ Universal MyFitnessPal Staples
+    { id: 'ww_pasta', name: 'Whole Wheat Pasta (Cooked)', cals: 124, p: 5.3, c: 26.5, f: 0.5, fib: 4.5, na: 3, defaultG: 180 },
+    { id: 'white_pasta', name: 'White Pasta (Cooked)', cals: 158, p: 5.8, c: 30.9, f: 0.9, fib: 1.8, na: 1, defaultG: 180 },
+    { id: 'bagel', name: 'Plain Bagel', cals: 257, p: 10, c: 50, f: 1.6, fib: 2.3, na: 430, defaultG: 95, unitName: 'piece', unitG: 95, defaultUnits: 1 },
+    { id: 'tortilla', name: 'Tortilla / Wrap (Whole Wheat)', cals: 280, p: 8, c: 48, f: 6, fib: 4, na: 520, defaultG: 60, unitName: 'wrap', unitG: 60, defaultUnits: 1 },
+    { id: 'scrambled_eggs', name: 'Scrambled Eggs', cals: 149, p: 10, c: 1.6, f: 11, fib: 0, na: 145, defaultG: 120 },
+    { id: 'fried_egg', name: 'Fried Egg', cals: 196, p: 13.6, c: 0.8, f: 14.8, fib: 0, na: 207, defaultG: 46, unitName: 'piece', unitG: 46, defaultUnits: 2 },
+    { id: 'egg_salad', name: 'Egg Salad', cals: 220, p: 9, c: 2, f: 19, fib: 0.3, na: 310, defaultG: 100 },
+    { id: 'grilled_salmon', name: 'Grilled Salmon', cals: 206, p: 22, c: 0, f: 12.4, fib: 0, na: 59, defaultG: 150 },
+    { id: 'prawns', name: 'Prawns / Shrimp (Cooked)', cals: 99, p: 24, c: 0.2, f: 0.3, fib: 0, na: 111, defaultG: 150 },
+    { id: 'turkey_breast', name: 'Turkey Breast (Cooked)', cals: 135, p: 30, c: 0, f: 1, fib: 0, na: 95, defaultG: 150 },
+    { id: 'lean_beef', name: 'Lean Ground Beef (90/10)', cals: 217, p: 26, c: 0, f: 12, fib: 0, na: 66, defaultG: 150 },
+    { id: 'mutton_curry', name: 'Mutton Curry', cals: 210, p: 19, c: 5, f: 13, fib: 1, na: 340, defaultG: 200 },
+    { id: 'cottage_cheese', name: 'Cottage Cheese (Low Fat)', cals: 82, p: 11, c: 4.3, f: 2.3, fib: 0, na: 364, defaultG: 150 },
+    { id: 'cheddar_cheese', name: 'Cheddar Cheese', cals: 403, p: 25, c: 1.3, f: 33, fib: 0, na: 621, defaultG: 30 },
+    { id: 'mozzarella', name: 'Mozzarella Cheese', cals: 280, p: 28, c: 3.1, f: 17, fib: 0, na: 627, defaultG: 30 },
+    { id: 'soy_milk', name: 'Soy Milk (Unsweetened)', cals: 33, p: 3.3, c: 1.2, f: 1.8, fib: 0.6, na: 38, defaultG: 250, unitName: 'glass', unitG: 250, defaultUnits: 1 },
+    { id: 'almond_milk', name: 'Almond Milk (Unsweetened)', cals: 15, p: 0.6, c: 0.3, f: 1.2, fib: 0.2, na: 65, defaultG: 250, unitName: 'glass', unitG: 250, defaultUnits: 1 },
+    { id: 'oat_milk', name: 'Oat Milk', cals: 48, p: 1, c: 7, f: 1.5, fib: 0.8, na: 40, defaultG: 250, unitName: 'glass', unitG: 250, defaultUnits: 1 },
+    { id: 'protein_bar', name: 'Protein Bar (Standard)', cals: 360, p: 33, c: 38, f: 10, fib: 8, na: 280, defaultG: 60, unitName: 'bar', unitG: 60, defaultUnits: 1 },
+    { id: 'granola', name: 'Granola', cals: 471, p: 10, c: 64, f: 20, fib: 7, na: 24, defaultG: 50 },
+    { id: 'cornflakes', name: 'Cornflakes', cals: 357, p: 7.5, c: 84, f: 0.4, fib: 3, na: 720, defaultG: 40 },
+    { id: 'muesli', name: 'Muesli (Unsweetened)', cals: 365, p: 10, c: 66, f: 6, fib: 8, na: 45, defaultG: 60 },
+    { id: 'pb_sandwich', name: 'Peanut Butter Sandwich', cals: 325, p: 12, c: 36, f: 15, fib: 4.5, na: 320, defaultG: 90, unitName: 'sandwich', unitG: 90, defaultUnits: 1 },
+    { id: 'hummus', name: 'Hummus', cals: 166, p: 7.9, c: 14.3, f: 9.6, fib: 6, na: 379, defaultG: 50 },
+    { id: 'avocado', name: 'Avocado', cals: 160, p: 2, c: 8.5, f: 14.7, fib: 6.7, na: 7, defaultG: 100 },
+    { id: 'mixed_berries', name: 'Mixed Berries', cals: 45, p: 0.9, c: 11, f: 0.3, fib: 3.5, na: 1, defaultG: 100 },
+    { id: 'grapes', name: 'Grapes', cals: 69, p: 0.7, c: 18.1, f: 0.2, fib: 0.9, na: 2, defaultG: 100 },
+    { id: 'pineapple', name: 'Pineapple', cals: 50, p: 0.5, c: 13.1, f: 0.1, fib: 1.4, na: 1, defaultG: 150 },
+    { id: 'mango_shake', name: 'Mango Shake', cals: 95, p: 2.8, c: 16, f: 2.3, fib: 0.8, na: 38, defaultG: 300, unitName: 'glass', unitG: 300, defaultUnits: 1 },
+    { id: 'cold_coffee', name: 'Cold Coffee', cals: 80, p: 2.5, c: 12, f: 2.5, fib: 0, na: 45, defaultG: 300, unitName: 'glass', unitG: 300, defaultUnits: 1 },
+    { id: 'ors_electrolytes', name: 'Electrolytes / ORS Drink', cals: 20, p: 0, c: 5, f: 0, fib: 0, na: 220, defaultG: 250, unitName: 'glass', unitG: 250, defaultUnits: 1 },
+    { id: 'trail_mix', name: 'Trail Mix', cals: 462, p: 13, c: 44, f: 29, fib: 5, na: 180, defaultG: 40 },
+    { id: 'chicken_wrap', name: 'Grilled Chicken Wrap', cals: 215, p: 18, c: 22, f: 6, fib: 2.5, na: 420, defaultG: 180, unitName: 'wrap', unitG: 180, defaultUnits: 1 },
+    { id: 'tuna_sandwich', name: 'Tuna Sandwich', cals: 230, p: 17, c: 25, f: 6.5, fib: 2.2, na: 480, defaultG: 150, unitName: 'sandwich', unitG: 150, defaultUnits: 1 },
+    { id: 'egg_muffin', name: 'Egg & Cheese Muffin', cals: 245, p: 14, c: 22, f: 11, fib: 1.5, na: 510, defaultG: 130, unitName: 'piece', unitG: 130, defaultUnits: 1 },
+    { id: 'french_toast', name: 'French Toast', cals: 229, p: 7.7, c: 25, f: 11, fib: 1.3, na: 320, defaultG: 100 },
+    { id: 'pancakes', name: 'Pancakes (Plain)', cals: 227, p: 6.4, c: 28, f: 9.7, fib: 1.2, na: 439, defaultG: 100 },
+    { id: 'waffles', name: 'Waffles', cals: 291, p: 7.9, c: 33, f: 14, fib: 1.7, na: 511, defaultG: 75, unitName: 'piece', unitG: 75, defaultUnits: 1 },
+    { id: 'hash_browns', name: 'Hash Browns', cals: 265, p: 3, c: 32, f: 14, fib: 3, na: 460, defaultG: 100 },
+    { id: 'roasted_turkey', name: 'Roasted Turkey Slices', cals: 104, p: 20, c: 2, f: 1.7, fib: 0, na: 680, defaultG: 60 },
+    { id: 'steak_sirloin', name: 'Sirloin Steak (Grilled)', cals: 207, p: 27, c: 0, f: 10, fib: 0, na: 55, defaultG: 170 },
+    { id: 'pork_chop', name: 'Pork Chop (Lean, Cooked)', cals: 196, p: 26, c: 0, f: 9.5, fib: 0, na: 62, defaultG: 150 },
+    { id: 'grilled_chicken_salad', name: 'Grilled Chicken Salad', cals: 115, p: 14, c: 5, f: 4.5, fib: 2, na: 290, defaultG: 250 },
+    { id: 'caesar_salad', name: 'Caesar Salad', cals: 185, p: 6, c: 8, f: 14, fib: 1.5, na: 440, defaultG: 200 },
+    { id: 'burrito_bowl', name: 'Chicken Burrito Bowl', cals: 165, p: 13, c: 18, f: 4.5, fib: 3.2, na: 360, defaultG: 350 },
+    { id: 'sushi_roll', name: 'Sushi Roll (Salmon/Rice)', cals: 145, p: 6, c: 24, f: 2.5, fib: 1, na: 380, defaultG: 150 },
+    { id: 'ramen', name: 'Ramen Noodles (Cooked)', cals: 138, p: 4.5, c: 22, f: 3.5, fib: 1.2, na: 680, defaultG: 300 },
+    { id: 'fried_rice', name: 'Egg Fried Rice', cals: 168, p: 5.5, c: 25, f: 5, fib: 1.2, na: 420, defaultG: 200 },
+    { id: 'pizza_slice', name: 'Cheese Pizza Slice', cals: 266, p: 11, c: 33, f: 10, fib: 2.3, na: 598, defaultG: 107, unitName: 'slice', unitG: 107, defaultUnits: 1 },
+    { id: 'burger_patty', name: 'Grilled Chicken Burger', cals: 215, p: 16, c: 22, f: 7, fib: 1.5, na: 460, defaultG: 160, unitName: 'burger', unitG: 160, defaultUnits: 1 },
+    { id: 'mac_cheese', name: 'Mac & Cheese', cals: 164, p: 7, c: 19, f: 6.5, fib: 1, na: 430, defaultG: 200 },
+    { id: 'mashed_potatoes', name: 'Mashed Potatoes', cals: 113, p: 2, c: 17, f: 4.2, fib: 1.5, na: 280, defaultG: 150 },
+    { id: 'baked_beans', name: 'Baked Beans', cals: 105, p: 5.5, c: 19, f: 0.5, fib: 5, na: 380, defaultG: 150 },
+    { id: 'lentil_soup', name: 'Lentil Soup', cals: 82, p: 5, c: 13, f: 1, fib: 4, na: 290, defaultG: 250 },
+    { id: 'tomato_soup', name: 'Tomato Soup', cals: 45, p: 1, c: 8, f: 1, fib: 1.2, na: 310, defaultG: 250 },
+    { id: 'protein_shake_rtd', name: 'Protein Shake (RTD)', cals: 65, p: 10, c: 2.5, f: 1.2, fib: 0.5, na: 120, defaultG: 300, unitName: 'bottle', unitG: 300, defaultUnits: 1 },
+    { id: 'rice_cakes', name: 'Rice Cakes (Plain)', cals: 387, p: 8, c: 81, f: 2.8, fib: 4, na: 30, defaultG: 18, unitName: 'cake', unitG: 9, defaultUnits: 2 },
+    { id: 'popcorn', name: 'Air-Popped Popcorn', cals: 387, p: 13, c: 78, f: 4.5, fib: 14.5, na: 8, defaultG: 30 },
+    { id: 'pretzels', name: 'Pretzels', cals: 380, p: 10, c: 80, f: 3, fib: 3, na: 1240, defaultG: 30 },
+    { id: 'green_tea', name: 'Green Tea (Unsweetened)', cals: 1, p: 0, c: 0, f: 0, fib: 0, na: 1, defaultG: 240, unitName: 'cup', unitG: 240, defaultUnits: 1 },
+    { id: 'smoothie_berry', name: 'Berry Protein Smoothie', cals: 95, p: 9, c: 12, f: 1, fib: 2.5, na: 45, defaultG: 300, unitName: 'glass', unitG: 300, defaultUnits: 1 }
   ],
 
   LOOKMAXX_ITEMS: [
-    { id: 'lm_posture', label: 'Wall Angels + Chin-Tuck Reset', meta: '+PER', stat: 'PER', xp: 15 },
-    { id: 'lm_braces_am', label: 'Braces AM: Brush + Interdental + Rinse', meta: '+PER', stat: 'PER', xp: 15 },
-    { id: 'lm_braces_pm', label: 'Braces PM: Waterpik / Floss + Brush', meta: '+PER', stat: 'PER', xp: 15 },
-    { id: 'lm_shampoo', label: 'Gentle Shampoo (no egg wash — scalp care)', meta: '2–3×/wk', stat: 'PER', xp: 10 },
-    { id: 'lm_cleanse', label: 'Minimal Cleanser + Moisturizer', meta: 'Skin', stat: 'PER', xp: 10 },
-    { id: 'lm_spf', label: 'Budget SPF 50 before 5:30 PM Court', meta: 'UV Guard', stat: 'PER', xp: 10 },
-    { id: 'lm_lip', label: 'Lip Balm + Nasal Breathing Check', meta: 'Daily', stat: 'PER', xp: 10 }
+    { id: 'lm_posture', label: 'Posture & Chin-Tuck Reset', meta: '+PER', stat: 'PER', xp: 15 },
+    { id: 'lm_oral', label: 'AM/PM Oral Hygiene', meta: '+PER', stat: 'PER', xp: 15 },
+    { id: 'lm_scalp', label: 'Gentle Scalp Care', meta: '2–3×/wk', stat: 'PER', xp: 10 },
+    { id: 'lm_cleanse', label: 'Cleanser + Moisturizer', meta: 'Skin', stat: 'PER', xp: 10 },
+    { id: 'lm_spf', label: 'Broad-Spectrum SPF 50', meta: 'UV Guard', stat: 'PER', xp: 10 },
+    { id: 'lm_lip', label: 'Lip Care & Nasal Breathing', meta: 'Daily', stat: 'PER', xp: 10 }
   ],
 
   ACHIEVEMENTS: [
