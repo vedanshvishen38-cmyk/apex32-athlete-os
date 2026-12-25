@@ -19,11 +19,58 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install Dependencies & Stage Web Assets
+      - name: Stage Web Assets, Custom Launcher Icon & WebView Permissions
         run: |
           npm install --no-audit --no-fund
           mkdir -p android/app/src/main/assets/public
           cp -f index.html styles.css data.js app.js manifest.json sw.js icon-192.png icon-512.png android/app/src/main/assets/public/
+
+          # 1. Replace default Capacitor launcher icons with custom APEX 32 icon
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/mipmap-*/icon-*.png
+          for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
+            mkdir -p "$dir"
+            cp -f icon-512.png "$dir/ic_launcher.png"
+            cp -f icon-512.png "$dir/ic_launcher_round.png"
+            cp -f icon-512.png "$dir/ic_launcher_foreground.png"
+          done
+
+          # 2. Inject CAMERA, RECORD_AUDIO & MODIFY_AUDIO_SETTINGS into AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/android.permission.CAMERA/d;/android.permission.RECORD_AUDIO/d;/android.permission.MODIFY_AUDIO_SETTINGS/d' "$MANIFEST"
+          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application|' "$MANIFEST"
+
+          # 3. Grant WebView onPermissionRequest (Camera + Mic) inside MainActivity.java
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          PKG_LINE=$(head -n 1 "$MAIN_ACT")
+          cat <<EOF > "$MAIN_ACT"
+          $PKG_LINE
+          import android.Manifest;
+          import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebView;
+          import androidx.core.app.ActivityCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  ActivityCompat.requestPermissions(this, new String[]{
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.RECORD_AUDIO
+                  }, 101);
+                  WebView webView = getBridge().getWebView();
+                  webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> request.grant(request.getResources()));
+                      }
+                  });
+              }
+          }
+          EOF
 
       - name: Compile Debug APK
         run: |
